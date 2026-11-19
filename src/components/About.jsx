@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll } from 'framer-motion'
 import ScrollRevealText, { StaticRevealText } from './ui/ScrollRevealText'
 import SectionLabel from './ui/SectionLabel'
 import Counter from './ui/Counter'
-import { about } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 import { fadeUp, stagger, viewportOnce } from '../lib/motion'
 
 /**
@@ -23,6 +23,7 @@ const statementClass =
 export default function About() {
   const pinRef = useRef(null)
   const reduce = useReducedMotion()
+  const { about } = useContent()
 
   // 0 al fijarse el bloque, 1 justo antes de soltarse.
   const { scrollYProgress } = useScroll({

@@ -24,7 +24,11 @@ Abre `http://localhost:5173`. Producción: `npm run build` y `npm run preview`.
 src/
 ├── App.jsx                    Orden de las secciones + preloader
 ├── index.css                  ★ TEMA: colores, tipografías, utilidades
-├── data/content.js            ★ TODO EL TEXTO (perfil, proyectos, habilidades…)
+├── data/
+│   ├── content.en.js          ★ TEXTO EN INGLÉS (idioma por defecto)
+│   ├── content.es.js          ★ TEXTO EN ESPAÑOL (misma forma que el inglés)
+│   └── content.shared.js      Enlaces, URLs de repos y logos (no se traducen)
+├── i18n/LanguageProvider.jsx  Idioma activo, useContent() y useLanguage()
 ├── lib/motion.js              ★ Curvas, duraciones y variantes compartidas
 └── components/
     ├── Preloader.jsx          Contador 0→100 y telón (una vez por sesión)
@@ -51,6 +55,24 @@ src/
 
 ★ = los tres archivos que cubren casi cualquier personalización.
 
+## Idiomas (inglés / español)
+
+El sitio abre en **inglés** y el selector `EN | ES` de la barra superior (o del
+menú en móvil) cambia todo el texto al instante, sin recargar.
+
+- **Idioma inicial:** `?lang=es` / `?lang=en` en la URL → la última elección
+  del visitante (se guarda en su navegador) → inglés.
+- **Enlace directo en español:** comparte `https://danieelrc-portafolio.vercel.app/?lang=es`.
+- **Editar textos:** `src/data/content.en.js` y `src/data/content.es.js`.
+  Los dos archivos deben tener **la misma forma** (mismas claves, mismos `id`,
+  mismo orden); si agregas un proyecto en uno, agrégalo en el otro. El bloque
+  `ui` contiene botones, etiquetas, mensajes del formulario y textos de
+  accesibilidad.
+- **Enlaces:** las URLs de repositorios y demos van una sola vez en
+  `content.shared.js`, unidas a cada proyecto por su `id`.
+- Los correos del formulario te llegan en español e indican en qué idioma
+  escribió el visitante.
+
 ## Formulario de contacto (envío de correo)
 
 El formulario funciona desde el primer momento y tiene dos modos:
@@ -75,7 +97,8 @@ estados enviando / enviado / error.
 
 | Qué | Dónde |
 | --- | ----- |
-| Textos, proyectos, habilidades, trayectoria | `src/data/content.js` |
+| Textos, proyectos, habilidades, trayectoria | `src/data/content.en.js` y `content.es.js` |
+| Enlaces, repos y demos | `src/data/content.shared.js` |
 | Color de acento (repinta todo, incluido el canvas) | `--color-accent` en `src/index.css` |
 | Tipografías | `--font-*` en `src/index.css` + enlace de Google Fonts en `index.html` |
 | Ritmo global de las entradas | `DURATION` y `EASE` en `src/lib/motion.js` |
@@ -91,7 +114,7 @@ estados enviando / enviado / error.
 
 Añadir un logo al carrusel: importa la marca de `simple-icons` en
 `ui/TechLogos.jsx`, regístrala en `BRANDS` y añade `{ name, brand }` a
-`logoMarquee` en `content.js`. Lo que no existe en el paquete (Azure, MATLAB)
+`logoMarquee` en `content.shared.js`. Lo que no existe en el paquete (Azure, MATLAB)
 usa un glifo propio de `GLYPHS`.
 
 ## Rendimiento

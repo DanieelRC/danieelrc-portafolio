@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import SectionLabel from './ui/SectionLabel'
 import SplitText from './ui/SplitText'
 import TechLogo from './ui/TechLogos'
-import { logoMarquee, skillGroups } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 import { drawLine, EASE, maskUp, stagger, viewportOnce } from '../lib/motion'
 
 /**
@@ -23,20 +23,21 @@ const chip = {
 }
 
 export default function Skills() {
+  const { logoMarquee, skillGroups, ui } = useContent()
   return (
     <section id="habilidades" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10">
-        <SectionLabel index="03">Habilidades</SectionLabel>
+        <SectionLabel index="03">{ui.sections.skills}</SectionLabel>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 md:items-end">
           <SplitText
             as="h2"
-            text="Del modelo a producción"
+            key={ui.skills.title}
+            text={ui.skills.title}
             className="font-display text-[clamp(2.6rem,6.5vw,6rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-bone"
           />
           <p className="max-w-md text-base leading-relaxed text-ash md:justify-self-end">
-            Las herramientas con las que construyo: del lenguaje y el modelo, al
-            backend, el despliegue y la interfaz que la gente termina usando.
+            {ui.skills.intro}
           </p>
         </div>
 

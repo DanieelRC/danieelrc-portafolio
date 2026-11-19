@@ -4,7 +4,8 @@ import SectionLabel from './ui/SectionLabel'
 import SplitText from './ui/SplitText'
 import Magnetic from './ui/Magnetic'
 import Icons from './ui/Icons'
-import { contact, profile } from '../data/content'
+import { useContent, useLanguage } from '../i18n/LanguageProvider'
+import { profile as shared } from '../data/content.shared'
 import { EASE, fadeUp, stagger, viewportOnce } from '../lib/motion'
 
 /**
@@ -32,14 +33,17 @@ const ENDPOINT = 'https://api.web3forms.com/submit'
 
 const EMPTY = { name: '', email: '', subject: '', message: '' }
 
+/**
+ * Devuelve QUÉ campos fallan ({ name: true, … }), no el mensaje: el texto se
+ * busca en el idioma activo al pintar, así un error ya visible se traduce
+ * solo si el visitante cambia de idioma.
+ */
 function validate(data) {
   const errors = {}
-  if (!data.name.trim()) errors.name = 'Escribe tu nombre.'
-  if (!/^[^ @]+@[^ @]+[.][^ @]+$/.test(data.email.trim()))
-    errors.email = 'Escribe un correo válido.'
-  if (!data.subject.trim()) errors.subject = 'Agrega un asunto.'
-  if (data.message.trim().length < 10)
-    errors.message = 'Cuéntame un poco más (mínimo 10 caracteres).'
+  if (!data.name.trim()) errors.name = true
+  if (!/^[^ @]+@[^ @]+[.][^ @]+$/.test(data.email.trim())) errors.email = true
+  if (!data.subject.trim()) errors.subject = true
+  if (data.message.trim().length < 10) errors.message = true
   return errors
 }
 
@@ -48,10 +52,13 @@ function buildMailto(data) {
   const body = encodeURIComponent(
     `${data.message.trim()}\n\n—\n${data.name.trim()}\n${data.email.trim()}`,
   )
-  return `mailto:${profile.email}?subject=${subject}&body=${body}`
+  return `mailto:${shared.email}?subject=${subject}&body=${body}`
 }
 
 export default function Contact() {
+  const { contact, profile, ui } = useContent()
+  const { lang } = useLanguage()
+  const t = ui.contact
   const [data, setData] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   // idle | sending | sent | opened | error
@@ -103,6 +110,8 @@ export default function Contact() {
           subject: `[Portafolio] ${data.subject.trim()}`,
           message: data.message.trim(),
           from_name: 'Portafolio — formulario de contacto',
+          // El correo te llega en español; esto indica en qué idioma escribió el visitante.
+          idioma: lang === 'en' ? 'Inglés' : 'Español',
         }),
       })
       const json = await res.json().catch(() => ({}))
@@ -159,7 +168,7 @@ export default function Contact() {
                   className="group inline-flex items-center gap-3 rounded-full bg-accent px-8 py-5 font-display text-base font-semibold text-ink transition-transform duration-300 active:scale-95"
                 >
                   <Icons.mail className="h-5 w-5" />
-                  Escríbeme un correo
+                  {t.writeMe}
                   <Icons.arrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </Magnetic>
@@ -169,7 +178,7 @@ export default function Contact() {
               {/* Correo + copiar */}
               <div className="flex items-center justify-between gap-4 border-b border-bone/15 py-5">
                 <div className="min-w-0">
-                  <dt className="label text-ash">Correo</dt>
+                  <dt className="label text-ash">{t.email}</dt>
                   <dd className="mt-1.5 truncate font-display text-lg font-medium text-bone">
                     <a href={directMail} className="transition-colors hover:text-accent">
                       {profile.email}
@@ -179,7 +188,7 @@ export default function Contact() {
                 <button
                   type="button"
                   onClick={copyEmail}
-                  aria-label="Copiar correo al portapapeles"
+                  aria-label={t.copyAria}
                   className="label flex shrink-0 items-center gap-2 rounded-full border border-bone/20 px-4 py-2 text-ash transition-colors duration-300 hover:border-accent hover:text-accent"
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -196,7 +205,7 @@ export default function Contact() {
                       ) : (
                         <Icons.copy className="h-3.5 w-3.5" />
                       )}
-                      {copied ? 'Copiado' : 'Copiar'}
+                      {copied ? t.copied : t.copy}
                     </motion.span>
                   </AnimatePresence>
                 </button>
@@ -210,7 +219,7 @@ export default function Contact() {
               />
 
               <div className="py-5">
-                <dt className="label text-ash">Ubicación</dt>
+                <dt className="label text-ash">{t.location}</dt>
                 <dd className="mt-1.5 font-display text-lg font-medium text-bone">
                   {profile.location}
                 </dd>
@@ -228,45 +237,45 @@ export default function Contact() {
             viewport={{ once: true, amount: 0.15 }}
             className="relative border border-bone/15 bg-coal p-7 sm:p-10"
           >
-            <p className="label text-ash">Envíame un mensaje</p>
+            <p className="label text-ash">{t.formTitle}</p>
 
             <div className="mt-8 grid gap-7 sm:grid-cols-2">
               <Field
                 name="name"
-                label="Nombre"
+                label={t.name}
                 autoComplete="name"
-                placeholder="Tu nombre"
+                placeholder={t.namePh}
                 value={data.name}
-                error={errors.name}
+                error={errors.name && t.errors.name}
                 onChange={update}
               />
               <Field
                 name="email"
                 type="email"
-                label="Tu correo"
+                label={t.yourEmail}
                 autoComplete="email"
-                placeholder="tu@correo.com"
+                placeholder={t.emailPh}
                 value={data.email}
-                error={errors.email}
+                error={errors.email && t.errors.email}
                 onChange={update}
               />
               <Field
                 className="sm:col-span-2"
                 name="subject"
-                label="Asunto"
-                placeholder="¿De qué se trata?"
+                label={t.subject}
+                placeholder={t.subjectPh}
                 value={data.subject}
-                error={errors.subject}
+                error={errors.subject && t.errors.subject}
                 onChange={update}
               />
               <Field
                 className="sm:col-span-2"
                 as="textarea"
                 name="message"
-                label="Mensaje"
-                placeholder="Cuéntame sobre el proyecto, la vacante o la idea…"
+                label={t.message}
+                placeholder={t.messagePh}
                 value={data.message}
-                error={errors.message}
+                error={errors.message && t.errors.message}
                 onChange={update}
               />
             </div>
@@ -293,15 +302,15 @@ export default function Contact() {
                   className="absolute inset-0 origin-bottom scale-y-0 bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
                 />
                 <span className="relative">
-                  {status === 'sending' ? 'Enviando…' : 'Enviar correo'}
+                  {status === 'sending' ? t.sending : t.send}
                 </span>
                 <Icons.send className="relative h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1" />
               </button>
 
               <p className="max-w-[26ch] text-xs leading-relaxed text-ash">
                 {ACCESS_KEY
-                  ? 'Tu mensaje llega directo a mi bandeja de entrada.'
-                  : 'Se abrirá tu aplicación de correo con el mensaje listo para enviar.'}
+                  ? t.noteDirect
+                  : t.noteMailto}
               </p>
             </div>
 
@@ -310,18 +319,18 @@ export default function Contact() {
               <AnimatePresence mode="wait">
                 {status === 'sent' && (
                   <Status key="sent" tone="ok">
-                    Mensaje enviado. Gracias por escribir, te respondo pronto.
+                    {t.sent}
                   </Status>
                 )}
                 {status === 'opened' && (
                   <Status key="opened" tone="ok">
-                    Abrí tu aplicación de correo. Si no pasó nada, escríbeme a{' '}
+                    {t.opened}{' '}
                     {profile.email}.
                   </Status>
                 )}
                 {status === 'error' && (
                   <Status key="error" tone="error">
-                    No se pudo enviar. Escríbeme directo a{' '}
+                    {t.failed}{' '}
                     <a href={directMail} className="underline">
                       {profile.email}
                     </a>

@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react'
-import { MotionConfig, useReducedMotion } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { MotionConfig, animate, useReducedMotion } from 'framer-motion'
+import { LanguageProvider, useLanguage } from './i18n/LanguageProvider'
 import Preloader from './components/Preloader'
 import Cursor from './components/ui/Cursor'
 import Navbar from './components/Navbar'
@@ -15,7 +16,7 @@ import Footer from './components/Footer'
 
 /**
  * Composición de la página. El orden de las secciones aquí es el orden en
- * pantalla; si lo cambias, actualiza también `nav` en data/content.js.
+ * pantalla; si lo cambias, actualiza también `nav` en data/content.en.js y content.es.js.
  *
  * <MotionConfig reducedMotion="user"> hace que Framer Motion respete la
  * preferencia "reducir movimiento" del sistema en todas las animaciones.
@@ -29,6 +30,28 @@ function introSeen() {
   } catch {
     return false // almacenamiento bloqueado: simplemente se muestra
   }
+}
+
+/**
+ * Al cambiar de idioma el texto se reemplaza al instante; este fundido corto
+ * (opacidad 0 → 1) suaviza el cambio. No remonta nada: el scroll, las
+ * secciones fijadas y las animaciones ya reproducidas se conservan.
+ * AJUSTE: `duration`.
+ */
+function LangFade({ children }) {
+  const { lang } = useLanguage()
+  const ref = useRef(null)
+  const first = useRef(true)
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (ref.current) animate(ref.current, { opacity: [0, 1] }, { duration: 0.35, ease: 'easeOut' })
+  }, [lang])
+
+  return <div ref={ref}>{children}</div>
 }
 
 export default function App() {
@@ -46,23 +69,27 @@ export default function App() {
   }, [])
 
   return (
-    <MotionConfig reducedMotion="user">
-      {!skipIntro && <Preloader onDone={handleDone} />}
-      <Cursor />
-      <Navbar />
+    <LanguageProvider>
+      <MotionConfig reducedMotion="user">
+        {!skipIntro && <Preloader onDone={handleDone} />}
+        <Cursor />
+        <Navbar />
 
-      <main>
-        <Hero ready={ready} />
-        <About />
-        <VelocityMarquee />
-        <Projects />
-        <OpenSource />
-        <Skills />
-        <Journey />
-        <Contact />
-      </main>
+        <LangFade>
+          <main>
+            <Hero ready={ready} />
+            <About />
+            <VelocityMarquee />
+            <Projects />
+            <OpenSource />
+            <Skills />
+            <Journey />
+            <Contact />
+          </main>
 
-      <Footer />
-    </MotionConfig>
+          <Footer />
+        </LangFade>
+      </MotionConfig>
+    </LanguageProvider>
   )
 }

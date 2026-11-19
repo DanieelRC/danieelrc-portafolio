@@ -10,7 +10,7 @@ import {
   useTransform,
   useVelocity,
 } from 'framer-motion'
-import { bigMarquee } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 
 /**
  * CINTA DE VELOCIDAD
@@ -35,6 +35,7 @@ const wrap = (min, max, v) => {
 }
 
 function Row({ speed, outline }) {
+  const { bigMarquee } = useContent()
   const ref = useRef(null)
   // Fuera de pantalla no se calcula nada.
   const inView = useInView(ref, { margin: '200px 0px' })
@@ -87,9 +88,10 @@ function Row({ speed, outline }) {
 }
 
 export default function VelocityMarquee() {
+  const { ui } = useContent()
   return (
     <section
-      aria-label="Áreas de trabajo"
+      aria-label={ui.workAreas}
       className="border-y border-bone/15 py-8 sm:py-12"
     >
       <Row speed={-1.6} outline={false} />

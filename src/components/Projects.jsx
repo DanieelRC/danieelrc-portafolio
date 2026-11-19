@@ -10,7 +10,7 @@ import {
 import SectionLabel from './ui/SectionLabel'
 import SplitText from './ui/SplitText'
 import Icons from './ui/Icons'
-import { projects } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 import { fadeUp, useMediaQuery, viewportOnce } from '../lib/motion'
 
 /**
@@ -44,6 +44,7 @@ function HorizontalProjects() {
   const distance = useRef(0)
   const [height, setHeight] = useState('100vh')
   const [active, setActive] = useState(0)
+  const { projects, ui } = useContent()
 
   useLayoutEffect(() => {
     function measure() {
@@ -80,7 +81,7 @@ function HorizontalProjects() {
         {/* Cabecera fija dentro del bloque */}
         <div className="mx-auto flex w-full max-w-[1400px] items-end justify-between px-10 pt-24">
           <SectionLabel index="02" className="flex-1">
-            Proyectos
+            {ui.sections.projects}
           </SectionLabel>
           <p className="label ml-8 pb-4 tabular-nums text-ash">
             <span className="text-bone">{String(active + 1).padStart(2, '0')}</span> /{' '}
@@ -98,15 +99,15 @@ function HorizontalProjects() {
           <div className="flex w-[38vw] min-w-[320px] shrink-0 flex-col justify-center pr-10">
             <SplitText
               as="h2"
-              text="Trabajo seleccionado"
+              key={ui.projects.title}
+              text={ui.projects.title}
               className="font-display text-[clamp(2.8rem,6vw,6rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-bone"
             />
             <p className="mt-6 max-w-sm text-base leading-relaxed text-ash">
-              Los proyectos más completos: producto, backend, datos e
-              integración de modelos de lenguaje, de principio a fin.
+              {ui.projects.intro}
             </p>
             <p className="label mt-10 flex items-center gap-3 text-accent">
-              Sigue bajando
+              {ui.projects.keepScrolling}
               <span aria-hidden="true" className="inline-block h-px w-12 bg-accent" />→
             </p>
           </div>
@@ -123,14 +124,16 @@ function HorizontalProjects() {
           {/* Panel de cierre */}
           <div className="flex w-[34vw] min-w-[300px] shrink-0 flex-col justify-center pl-10">
             <p className="font-display text-[clamp(2rem,4vw,3.6rem)] font-semibold leading-[1] tracking-[-0.03em] text-bone">
-              ¿El siguiente es{' '}
-              <span className="font-serif font-normal italic text-accent">el tuyo?</span>
+              {ui.projects.outroLead}{' '}
+              <span className="font-serif font-normal italic text-accent">
+                {ui.projects.outroAccent}
+              </span>
             </p>
             <a
               href="#contacto"
               className="label group mt-8 inline-flex w-fit items-center gap-3 rounded-full border border-bone/25 px-6 py-3.5 text-bone transition-colors duration-300 hover:border-accent hover:text-accent"
             >
-              Escríbeme
+              {ui.projects.writeMe}
               <Icons.arrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </div>
@@ -154,12 +157,14 @@ function HorizontalProjects() {
 /*  Móvil / reduced-motion: lista vertical                             */
 /* ------------------------------------------------------------------ */
 function VerticalProjects() {
+  const { projects, ui } = useContent()
   return (
     <section id="proyectos" className="mx-auto max-w-[1400px] px-6 py-24 sm:px-10">
-      <SectionLabel index="02">Proyectos</SectionLabel>
+      <SectionLabel index="02">{ui.sections.projects}</SectionLabel>
       <SplitText
         as="h2"
-        text="Trabajo seleccionado"
+        key={ui.projects.title}
+        text={ui.projects.title}
         className="mt-10 block font-display text-[clamp(2.6rem,11vw,5rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-bone"
       />
       <div className="mt-12 space-y-6">
@@ -183,6 +188,7 @@ function VerticalProjects() {
 /*  Tarjeta de proyecto (compartida por ambos modos)                   */
 /* ------------------------------------------------------------------ */
 function ProjectCard({ project, index, className = '' }) {
+  const { ui } = useContent()
   return (
     <article
       className={`group relative flex flex-col justify-between gap-8 overflow-hidden border border-bone/15 bg-coal p-7 transition-colors duration-500 hover:border-accent/60 md:grid md:grid-cols-[1fr_1.15fr] md:gap-10 md:p-8 lg:gap-14 lg:p-10 ${className}`}
@@ -251,7 +257,7 @@ function ProjectCard({ project, index, className = '' }) {
               )}
               {project.repo && (
                 <CardLink href={project.repo} icon={Icons.github}>
-                  Código en GitHub
+                  {ui.projects.code}
                 </CardLink>
               )}
             </div>

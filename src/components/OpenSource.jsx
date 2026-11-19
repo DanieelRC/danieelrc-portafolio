@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import SplitText from './ui/SplitText'
 import Icons from './ui/Icons'
-import { githubUrl, moreProjects } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 import { EASE, stagger, viewportOnce } from '../lib/motion'
 
 /**
@@ -24,27 +24,28 @@ const card = {
 }
 
 export default function OpenSource() {
+  const { githubUrl, moreProjects, ui } = useContent()
+  const t = ui.openSource
   return (
     <section aria-labelledby="mas-github" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10">
         <div className="grid gap-6 md:grid-cols-2 md:items-end">
           <div>
-            <p className="label text-accent">Más en GitHub</p>
+            <p className="label text-accent">{t.label}</p>
             <SplitText
               as="h2"
-              text="Laboratorio y código abierto"
+              key={t.title}
+              text={t.title}
               className="mt-6 block font-display text-[clamp(2.4rem,5.5vw,5rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-bone"
             />
           </div>
           <p className="max-w-md text-base leading-relaxed text-ash md:justify-self-end">
-            Visión por computadora, audio, optimización bioinspirada y
-            herramientas: proyectos donde experimento y llevo los modelos más
-            allá del aula.
+            {t.intro}
           </p>
         </div>
         {/* id en un elemento visible para aria-labelledby */}
         <span id="mas-github" className="sr-only">
-          Más proyectos en GitHub
+          {t.srTitle}
         </span>
 
         <motion.ul
@@ -100,7 +101,7 @@ export default function OpenSource() {
                 <div className="mt-7 flex items-center justify-between gap-4 border-t border-bone/10 pt-5">
                   <span className="label flex items-center gap-2 text-bone">
                     <Icons.github className="h-3.5 w-3.5" />
-                    Repositorio
+                    {t.repository}
                   </span>
                   {p.link ? (
                     // Por encima del enlace extendido (z-10) para ser clicable.
@@ -110,7 +111,7 @@ export default function OpenSource() {
                       rel="noreferrer noopener"
                       className="label relative z-10 border-b border-accent/50 pb-0.5 text-accent transition-colors hover:border-accent"
                     >
-                      Ver en vivo
+                      {t.live}
                     </a>
                   ) : (
                     <Icons.arrowUpRight className="h-4 w-4 text-ash transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
@@ -137,7 +138,7 @@ export default function OpenSource() {
               <Icons.github className="relative h-8 w-8 text-bone transition-colors duration-500 group-hover:text-ink" />
               <div className="relative">
                 <p className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-bone transition-colors duration-500 group-hover:text-ink">
-                  Ver todo mi GitHub
+                  {t.all}
                 </p>
                 <p className="label mt-3 flex items-center gap-2 text-ash transition-colors duration-500 group-hover:text-ink/70">
                   github.com/DanieelRC

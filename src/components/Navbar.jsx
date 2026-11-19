@@ -6,7 +6,8 @@ import {
   useScroll,
   useSpring,
 } from 'framer-motion'
-import { nav, profile } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
+import LanguageToggle from './ui/LanguageToggle'
 import { EASE, EASE_INOUT } from '../lib/motion'
 
 /**
@@ -22,6 +23,7 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const { nav, profile, ui } = useContent()
 
   const { scrollY, scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 })
@@ -60,7 +62,7 @@ export default function Navbar() {
             href="#inicio"
             onClick={() => setOpen(false)}
             className="font-display text-lg font-semibold tracking-tight text-bone"
-            aria-label="Ir al inicio"
+            aria-label={ui.goHome}
           >
             {profile.initials}
             <span className="text-accent">.</span>
@@ -81,6 +83,10 @@ export default function Navbar() {
             ))}
           </ul>
 
+          <div className="hidden md:block">
+            <LanguageToggle id="nav-lang" />
+          </div>
+
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -88,7 +94,7 @@ export default function Navbar() {
             aria-controls="menu-movil"
             className="label rounded-full border border-bone/20 px-4 py-2 text-bone md:hidden"
           >
-            {open ? 'Cerrar' : 'Menú'}
+            {open ? ui.menuClose : ui.menuOpen}
           </button>
         </nav>
       </motion.header>
@@ -122,7 +128,8 @@ export default function Navbar() {
               ))}
             </ul>
 
-            <div className="label space-y-2 text-ash">
+            <div className="label space-y-4 text-ash">
+              <LanguageToggle id="menu-lang" />
               <a href={`mailto:${profile.email}`} className="block text-bone">
                 {profile.email}
               </a>

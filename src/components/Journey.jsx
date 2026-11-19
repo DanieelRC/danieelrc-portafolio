@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import SectionLabel from './ui/SectionLabel'
 import SplitText from './ui/SplitText'
-import { journey } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 import { EASE } from '../lib/motion'
 
 /**
@@ -20,6 +20,7 @@ import { EASE } from '../lib/motion'
 export default function Journey() {
   const listRef = useRef(null)
   const reduce = useReducedMotion()
+  const { journey, ui } = useContent()
 
   const { scrollYProgress } = useScroll({
     target: listRef,
@@ -30,20 +31,19 @@ export default function Journey() {
   return (
     <section id="trayectoria" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10">
-        <SectionLabel index="04">Trayectoria</SectionLabel>
+        <SectionLabel index="04">{ui.sections.journey}</SectionLabel>
 
         <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
           {/* Título, fijo en escritorio mientras la línea avanza */}
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SplitText
               as="h2"
-              text="Formación y capacitación"
+              key={ui.journey.title}
+              text={ui.journey.title}
               className="font-display text-[clamp(2.6rem,5.5vw,5rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-bone"
             />
             <p className="mt-6 max-w-sm text-base leading-relaxed text-ash">
-              Formación politécnica en programación e inteligencia artificial,
-              complementada con capacitación en ciberseguridad y cómputo en la
-              nube.
+              {ui.journey.intro}
             </p>
           </div>
 

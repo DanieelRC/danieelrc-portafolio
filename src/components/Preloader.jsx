@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, animate, motion } from 'framer-motion'
-import { profile } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 import { EASE_INOUT } from '../lib/motion'
 
 /**
@@ -21,6 +21,7 @@ const COUNT_TIME = 1.3
 export default function Preloader({ onDone }) {
   const [count, setCount] = useState(0)
   const [show, setShow] = useState(true)
+  const { profile, ui } = useContent()
 
   useEffect(() => {
     // Bloquea el scroll mientras el telón cubre la página.
@@ -57,11 +58,11 @@ export default function Preloader({ onDone }) {
         >
           <div className="label flex justify-between text-ash">
             <span>{profile.name}</span>
-            <span>Portafolio</span>
+            <span>{ui.portfolio}</span>
           </div>
 
           <div className="flex items-end justify-between">
-            <span className="label text-ash">Cargando</span>
+            <span className="label text-ash">{ui.loading}</span>
             <span className="font-display text-[clamp(5rem,22vw,16rem)] font-semibold leading-[0.8] tracking-tighter text-bone tabular-nums">
               {count}
             </span>

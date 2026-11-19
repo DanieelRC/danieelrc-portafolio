@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import Icons from './ui/Icons'
-import { nav, profile } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 
 /**
  * FOOTER — nombre gigante en contorno que se desliza al llegar al final.
@@ -10,6 +10,7 @@ import { nav, profile } from '../data/content'
 export default function Footer() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
+  const { nav, profile, ui } = useContent()
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end end'],
@@ -43,7 +44,7 @@ export default function Footer() {
           {[
             { href: profile.github, label: 'GitHub', Icon: Icons.github },
             { href: profile.linkedin, label: 'LinkedIn', Icon: Icons.linkedin },
-            { href: `mailto:${profile.email}`, label: 'Correo', Icon: Icons.mail },
+            { href: `mailto:${profile.email}`, label: ui.footer.email, Icon: Icons.mail },
           ].map(({ href, label, Icon }) => (
             <a
               key={label}
@@ -76,7 +77,7 @@ export default function Footer() {
           href="#inicio"
           className="label group flex items-center gap-2 text-ash transition-colors duration-300 hover:text-accent"
         >
-          Volver arriba
+          {ui.footer.backToTop}
           <Icons.arrowDown className="h-3.5 w-3.5 rotate-180 transition-transform duration-300 group-hover:-translate-y-0.5" />
         </a>
       </div>

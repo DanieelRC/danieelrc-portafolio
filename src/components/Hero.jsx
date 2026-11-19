@@ -4,7 +4,7 @@ import NeuralBackground from './NeuralBackground'
 import SplitText from './ui/SplitText'
 import Magnetic from './ui/Magnetic'
 import Icons from './ui/Icons'
-import { hero, profile } from '../data/content'
+import { useContent } from '../i18n/LanguageProvider'
 import { EASE } from '../lib/motion'
 
 /**
@@ -22,6 +22,7 @@ import { EASE } from '../lib/motion'
 export default function Hero({ ready = true }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
+  const { hero, profile } = useContent()
 
   // 0 cuando el Hero ocupa la pantalla, 1 cuando terminó de salir por arriba.
   const { scrollYProgress } = useScroll({
