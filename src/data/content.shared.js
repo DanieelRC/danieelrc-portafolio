@@ -75,3 +75,9 @@ export const logoMarquee = [
   { name: 'Java', brand: 'java' },
   { name: 'MATLAB', glyph: 'matlab' },
 ]
+
+/** CV descargable por idioma (archivos en public/cv/). */
+export const cv = {
+  en: '/cv/Daniel-Rodriguez-Carreon-CV-EN.pdf',
+  es: '/cv/Daniel-Rodriguez-Carreon-CV-ES.pdf',
+}

@@ -23,7 +23,7 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const { nav, profile, ui } = useContent()
+  const { nav, profile, ui, cvUrl } = useContent()
 
   const { scrollY, scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 })
@@ -130,6 +130,9 @@ export default function Navbar() {
 
             <div className="label space-y-4 text-ash">
               <LanguageToggle id="menu-lang" />
+              <a href={cvUrl} download className="block text-accent">
+                {ui.cv.download}
+              </a>
               <a href={`mailto:${profile.email}`} className="block text-bone">
                 {profile.email}
               </a>

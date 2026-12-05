@@ -8,14 +8,14 @@
 
 export default {
   meta: {
-    title: 'Daniel Rodríguez Carreón — AI Engineer & Full-Stack Developer',
+    title: 'Daniel Rodríguez Carreón — Full-Stack AI Engineer',
     description:
-      'Portfolio of Daniel Rodríguez Carreón: full-stack development and language model integration. Projects, skills, background and contact.',
+      'Portfolio of Daniel Rodríguez Carreón, Full-Stack AI Engineer: complete AI solutions, from the model and the data to the backend and the interface. Projects, experience and contact.',
   },
 
   profile: {
-    role: 'Artificial Intelligence Engineer',
-    focus: 'Full-Stack · LLM Integration',
+    role: 'Full-Stack AI Engineer',
+    focus: 'End-to-end AI solutions',
     location: 'Mexico City, Mexico',
   },
 
@@ -31,7 +31,7 @@ export default {
     eyebrow: 'Portfolio',
     status: 'Available for new projects',
     tagline:
-      'I build web and mobile products end to end, and integrate language models into them to solve real problems.',
+      'I deliver complete AI solutions: from the model and the data to the backend and the interface, tested and ready for production.',
     cta: 'View work',
     ctaSecondary: 'Get in touch',
   },
@@ -40,7 +40,7 @@ export default {
   about: {
     label: 'About',
     statement:
-      "I'm an *Artificial Intelligence* Engineering student at ESCOM IPN, focused on *full-stack* development and *language model* integration. My foundation is software —TypeScript, Python, React and Node.js— with projects deployed on Vercel, Hostinger and Azure. I care about building *practical AI solutions* and explaining technical decisions to non-technical people.",
+      "I'm a *Full-Stack AI Engineer*: I deliver *complete AI solutions*, from the model to the interface people use. Artificial Intelligence Engineering student at ESCOM IPN, with a focus on *language models*. My foundation is software —TypeScript, Python, React and Node.js— with projects deployed on Vercel, Hostinger and Azure. I care about building *practical solutions* and explaining technical decisions to non-technical people.",
     stats: [
       { value: 11, label: 'projects across production, research and open source' },
       { value: 3, label: 'deployment platforms: Vercel, Hostinger and Azure' },
@@ -53,7 +53,7 @@ export default {
     facts: [
       { k: 'Based in', v: 'Mexico City' },
       { k: 'Languages', v: 'Spanish · English B2' },
-      { k: 'Focus', v: 'Full-stack + LLMs' },
+      { k: 'Focus', v: 'Full-stack AI' },
       { k: 'Education', v: 'ESCOM IPN' },
     ],
   },
@@ -250,6 +250,17 @@ export default {
 
   journey: [
     {
+      when: 'Jul 2026 — Present',
+      tag: 'Experience',
+      title: 'Full Stack Engineer',
+      org: 'CIDETEC · National Polytechnic Institute (IPN) · Social service',
+      points: [
+        'Building a collaborative data labeling management platform with Next.js, TypeScript and PostgreSQL (Supabase), deployed on Vercel and currently in usability testing.',
+        'Gathering requirements from domain users, designing the UI/UX with mockups and keeping a living requirements document refined through iterative reviews.',
+        'Presenting progress and design decisions to non-technical stakeholders.',
+      ],
+    },
+    {
       when: 'Nov 2026',
       tag: 'Training',
       title: 'Cybersecurity Bootcamp',
@@ -266,7 +277,7 @@ export default {
       title: 'B.Eng. in Artificial Intelligence',
       org: 'ESCOM · National Polytechnic Institute (IPN)',
       points: [
-        '8th semester. Main focus: designing and building AI models, from modeling to deployment.',
+        'Coursework completed; expected graduation in July 2027. Focus on designing and building AI systems, from modeling to deployment.',
       ],
     },
     {
@@ -337,9 +348,9 @@ export default {
         'The tools I build with: from the language and the model to the backend, the deployment and the interface people end up using.',
     },
     journey: {
-      title: 'Education and training',
+      title: 'Experience and education',
       intro:
-        'A polytechnic education in programming and artificial intelligence, complemented by training in cybersecurity and cloud computing.',
+        'Hands-on engineering work, a polytechnic education in programming and artificial intelligence, and training in cybersecurity and cloud computing.',
     },
     contact: {
       writeMe: 'Send me an email',
@@ -371,6 +382,7 @@ export default {
         message: 'Tell me a bit more (at least 10 characters).',
       },
     },
+    cv: { download: 'Download CV', label: 'Résumé', value: 'PDF · English' },
     footer: { backToTop: 'Back to top', email: 'Email' },
   },
 }

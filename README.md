@@ -21,6 +21,8 @@ Abre `http://localhost:5173`. Producción: `npm run build` y `npm run preview`.
 ## Estructura
 
 ```
+api/contact.js                 Envío del formulario desde tu Gmail (Vercel)
+public/                        Íconos, og-image, robots, sitemap y CVs
 src/
 ├── App.jsx                    Orden de las secciones + preloader
 ├── index.css                  ★ TEMA: colores, tipografías, utilidades
@@ -75,23 +77,46 @@ menú en móvil) cambia todo el texto al instante, sin recargar.
 
 ## Formulario de contacto (envío de correo)
 
-El formulario funciona desde el primer momento y tiene dos modos:
+El formulario intenta tres vías, en orden:
 
-| Modo | Cuándo | Qué hace |
-| ---- | ------ | -------- |
-| **Aplicación de correo** | Por defecto, sin configurar nada | Abre el cliente de correo del visitante con destinatario, asunto y mensaje ya escritos (`mailto:`). |
-| **Directo a tu bandeja** | Cuando defines `VITE_WEB3FORMS_KEY` | Envía el mensaje con Web3Forms; te llega a tu correo y al responder le contestas al visitante. |
+| Vía | Cuándo | Qué hace |
+| --- | ------ | -------- |
+| **Gmail propio** (`api/contact.js`) | En Vercel, con `GMAIL_USER` y `GMAIL_APP_PASSWORD` | Función de Vercel que envía el mensaje desde tu Gmail hacia tu Gmail con una plantilla HTML (nombre, correo, asunto, idioma, fecha y mensaje). Al venir de tu propia cuenta pasa SPF/DKIM/DMARC y **no cae en spam**. "Responder" le contesta al visitante. |
+| **Web3Forms** | Si lo anterior no está configurado y existe `VITE_WEB3FORMS_KEY` | Respaldo: envía con Web3Forms (puede caer en spam: sale de su dominio). |
+| **Aplicación de correo** | Sin nada configurado | Abre el cliente de correo del visitante con el mensaje escrito (`mailto:`). |
 
-Para activar el envío directo:
+### Activar el envío con Gmail (evita el spam)
 
-1. Entra a <https://web3forms.com>, escribe tu correo y recibirás una *access key*.
-2. Copia `.env.example` como `.env` y pega la clave en `VITE_WEB3FORMS_KEY`.
-3. Reinicia `npm run dev`. En un hosting (Vercel, etc.) añade la misma variable
-   en su panel de variables de entorno y vuelve a desplegar.
+1. Activa la verificación en 2 pasos en tu cuenta de Google.
+2. Crea una contraseña de aplicación en <https://myaccount.google.com/apppasswords> (nombre: "Portafolio").
+3. En Vercel → *Settings → Environment Variables* agrega `GMAIL_USER` (tu Gmail) y `GMAIL_APP_PASSWORD` (los 16 caracteres) y vuelve a desplegar.
+4. Envíate un mensaje de prueba desde el sitio publicado.
 
-La clave es pública por diseño (solo permite enviar mensajes a tu correo). El
-formulario valida los campos, incluye una trampa anti-bots y muestra los
-estados enviando / enviado / error.
+La función valida los campos, ignora a los bots (campo trampa), limita a 5 envíos
+cada 10 minutos por IP y escapa el HTML del mensaje. `/api` no existe en
+`npm run dev`: en local el formulario usa directamente el respaldo.
+
+Si aún tienes correos viejos de Web3Forms en spam: márcalos como "No es spam" y
+crea un filtro `from:(notify@web3forms.com)` → "Nunca enviar a spam".
+
+## SEO, íconos y vista previa al compartir
+
+- **Íconos:** `public/favicon.svg` (fuente) y los PNG derivados
+  (`favicon-32`, `apple-touch-icon`, `icon-192/512`, `icon-maskable-512`), más
+  `public/site.webmanifest`.
+- **Vista previa** (LinkedIn, WhatsApp, X…): `public/og-image.png` (1200×630).
+- **Metadatos** en `index.html`: descripción, canonical, `hreflang` en/es,
+  Open Graph, Twitter Card y datos estructurados JSON-LD (`Person` + `WebSite`).
+  Al cambiar de idioma se actualizan título, descripción y `og:*`.
+- **Rastreo:** `public/robots.txt` y `public/sitemap.xml`.
+- **Dominio:** la URL `https://danieelrc-portafolio.vercel.app` está escrita en
+  `index.html`, `robots.txt` y `sitemap.xml`; si usas dominio propio, cámbiala en los tres.
+- **CV:** `public/cv/*-EN.pdf` y `*-ES.pdf`; el botón "Download CV" da el del idioma activo
+  (rutas en `cv` de `content.shared.js`). Al reemplazarlos, revisa que no incluyan tu teléfono.
+
+**Tras cada despliegue importante:** en [Google Search Console](https://search.google.com/search-console)
+agrega la propiedad del sitio (verificación por etiqueta HTML), envía
+`sitemap.xml` y pide la indexación de la URL principal.
 
 ## Dónde ajustar cada cosa
 

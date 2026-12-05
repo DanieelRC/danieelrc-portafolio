@@ -22,7 +22,7 @@ import { EASE } from '../lib/motion'
 export default function Hero({ ready = true }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const { hero, profile } = useContent()
+  const { hero, profile, cvUrl, ui } = useContent()
 
   // 0 cuando el Hero ocupa la pantalla, 1 cuando terminó de salir por arriba.
   const { scrollYProgress } = useScroll({
@@ -134,6 +134,14 @@ export default function Hero({ ready = true }) {
                 <Icons.arrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             </Magnetic>
+            <a
+              href={cvUrl}
+              download
+              className="label group inline-flex basis-full items-center gap-2 pt-1 text-ash transition-colors duration-300 hover:text-accent"
+            >
+              <Icons.download className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
+              {ui.cv.download}
+            </a>
           </motion.div>
         </div>
       </motion.div>

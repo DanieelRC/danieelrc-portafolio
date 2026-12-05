@@ -8,14 +8,14 @@
 
 export default {
   meta: {
-    title: 'Daniel Rodríguez Carreón — Ingeniero en IA & Full-Stack',
+    title: 'Daniel Rodríguez Carreón — Full-Stack AI Engineer',
     description:
-      'Portafolio de Daniel Rodríguez Carreón: desarrollo full-stack e integración de modelos de lenguaje. Proyectos, habilidades, trayectoria y contacto.',
+      'Portafolio de Daniel Rodríguez Carreón, Full-Stack AI Engineer: soluciones completas de IA, del modelo y los datos al backend y la interfaz. Proyectos, experiencia y contacto.',
   },
 
   profile: {
-    role: 'Ingeniero en Inteligencia Artificial',
-    focus: 'Full-Stack · Integración de LLMs',
+    role: 'Full-Stack AI Engineer',
+    focus: 'Soluciones de IA de punta a punta',
     location: 'Ciudad de México, México',
   },
 
@@ -31,7 +31,7 @@ export default {
     eyebrow: 'Portafolio',
     status: 'Disponible para nuevos proyectos',
     tagline:
-      'Construyo productos web y móviles de principio a fin, y les integro modelos de lenguaje que resuelven problemas reales.',
+      'Entrego soluciones completas de IA: del modelo y los datos al backend y la interfaz, probadas y listas para producción.',
     cta: 'Ver proyectos',
     ctaSecondary: 'Escríbeme',
   },
@@ -40,7 +40,7 @@ export default {
   about: {
     label: 'Perfil',
     statement:
-      'Soy estudiante de Ingeniería en *Inteligencia Artificial* en ESCOM IPN, con enfoque en desarrollo *full-stack* e integración de *modelos de lenguaje.* Mi base es el software —TypeScript, Python, React y Node.js— con proyectos desplegados en Vercel, Hostinger y Azure. Me interesa construir *soluciones prácticas con IA* y explicar las decisiones técnicas a personas no técnicas.',
+      'Soy *Full-Stack AI Engineer*: entrego *soluciones completas de IA,* desde el modelo hasta la interfaz que usa la gente. Estudio Ingeniería en Inteligencia Artificial en ESCOM IPN, con enfoque en *modelos de lenguaje.* Mi base es el software —TypeScript, Python, React y Node.js— con proyectos desplegados en Vercel, Hostinger y Azure. Me interesa construir *soluciones prácticas* y explicar las decisiones técnicas a personas no técnicas.',
     // `value` numérico -> contador animado. `text` -> se muestra tal cual.
     stats: [
       { value: 11, label: 'proyectos entre producción, investigación y código abierto' },
@@ -54,7 +54,7 @@ export default {
     facts: [
       { k: 'Base', v: 'Ciudad de México' },
       { k: 'Idiomas', v: 'Español · Inglés B2' },
-      { k: 'Enfoque', v: 'Full-stack + LLMs' },
+      { k: 'Enfoque', v: 'IA full-stack' },
       { k: 'Formación', v: 'ESCOM IPN' },
     ],
   },
@@ -253,6 +253,17 @@ export default {
 
   journey: [
     {
+      when: 'Jul 2026 — Actualidad',
+      tag: 'Experiencia',
+      title: 'Full Stack Engineer',
+      org: 'CIDETEC · Instituto Politécnico Nacional · Servicio social',
+      points: [
+        'Desarrollo una plataforma colaborativa de gestión de etiquetado de datos con Next.js, TypeScript y PostgreSQL (Supabase), desplegada en Vercel y en pruebas de usabilidad.',
+        'Levanto requerimientos con usuarios del dominio, diseño la UI/UX con mockups y mantengo un documento vivo de requerimientos refinado en revisiones iterativas.',
+        'Presento avances y decisiones de diseño a personas no técnicas.',
+      ],
+    },
+    {
       when: 'Nov 2026',
       tag: 'Capacitación',
       title: 'Bootcamp de Ciberseguridad',
@@ -269,7 +280,7 @@ export default {
       title: 'Ingeniería en Inteligencia Artificial',
       org: 'ESCOM · Instituto Politécnico Nacional',
       points: [
-        '8.º semestre. Enfoque principal: diseño y construcción de modelos de IA, del modelado al despliegue.',
+        'Créditos concluidos; egreso previsto en julio de 2027. Enfoque en el diseño y construcción de sistemas de IA, del modelado al despliegue.',
       ],
     },
     {
@@ -341,9 +352,9 @@ export default {
         'Las herramientas con las que construyo: del lenguaje y el modelo, al backend, el despliegue y la interfaz que la gente termina usando.',
     },
     journey: {
-      title: 'Formación y capacitación',
+      title: 'Experiencia y formación',
       intro:
-        'Formación politécnica en programación e inteligencia artificial, complementada con capacitación en ciberseguridad y cómputo en la nube.',
+        'Experiencia práctica de ingeniería, formación politécnica en programación e inteligencia artificial, y capacitación en ciberseguridad y cómputo en la nube.',
     },
     contact: {
       writeMe: 'Escríbeme un correo',
@@ -375,6 +386,7 @@ export default {
         message: 'Cuéntame un poco más (mínimo 10 caracteres).',
       },
     },
+    cv: { download: 'Descargar CV', label: 'Currículum', value: 'PDF · Español' },
     footer: { backToTop: 'Volver arriba', email: 'Correo' },
   },
 }

@@ -82,7 +82,7 @@ export default function NeuralBackground({ className = '' }) {
     const accent =
       getComputedStyle(document.documentElement)
         .getPropertyValue('--color-accent')
-        .trim() || '#c8f542'
+        .trim() || '#27bef5'
     const palette = CONFIG.colors.map((c) => (c === 'accent' ? accent : c))
 
     /* --- Rejilla espacial para la búsqueda de vecinos --- */

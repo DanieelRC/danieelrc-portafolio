@@ -52,6 +52,12 @@ export const Icons = {
     </svg>
   ),
 
+  download: (props) => (
+    <svg {...base} {...props}>
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </svg>
+  ),
+
   arrowUpRight: (props) => (
     <svg {...base} {...props}>
       <path d="M7 17 17 7M8 7h9v9" />

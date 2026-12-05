@@ -11,11 +11,13 @@ import { EASE, fadeUp, stagger, viewportOnce } from '../lib/motion'
 /**
  * CONTACTO — apartado para enviar un correo.
  * -----------------------------------------------------------------------------
- * El formulario tiene dos modos y elige solo:
+ * El formulario prueba tres vías, en orden (ver README y .env.example):
  *
- *  A) ENVÍO DIRECTO A TU BANDEJA (recomendado)
- *     Usa Web3Forms: un servicio gratuito que recibe el formulario y te lo
- *     reenvía por correo, sin backend propio.
+ *  0) /api/contact (api/contact.js en Vercel): envía desde tu Gmail con una
+ *     plantilla HTML; no cae en spam. Si no está configurada, sigue con A.
+ *
+ *  A) WEB3FORMS (respaldo)
+ *     Un servicio gratuito que recibe el formulario y te lo reenvía por correo.
  *       1. Entra a https://web3forms.com, escribe tu correo y recibirás una
  *          "access key".
  *       2. Crea un archivo `.env` en la raíz del proyecto con:
@@ -47,6 +49,27 @@ function validate(data) {
   return errors
 }
 
+/**
+ * Intenta enviar con la función /api/contact (api/contact.js en Vercel).
+ * 'sent' | 'error' (rechazado: datos inválidos, límite o fallo de Gmail) |
+ * 'unavailable' (no existe o no está configurada: se usa el respaldo).
+ */
+async function sendViaApi(payload) {
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    if (res.status === 404 || res.status === 405 || res.status === 501) return 'unavailable'
+    if (!(res.headers.get('content-type') || '').includes('application/json')) return 'unavailable'
+    const json = await res.json().catch(() => ({}))
+    return res.ok && json.success ? 'sent' : 'error'
+  } catch {
+    return 'unavailable'
+  }
+}
+
 function buildMailto(data) {
   const subject = encodeURIComponent(data.subject.trim())
   const body = encodeURIComponent(
@@ -56,7 +79,7 @@ function buildMailto(data) {
 }
 
 export default function Contact() {
-  const { contact, profile, ui } = useContent()
+  const { contact, profile, ui, cvUrl } = useContent()
   const { lang } = useLanguage()
   const t = ui.contact
   const [data, setData] = useState(EMPTY)
@@ -86,6 +109,28 @@ export default function Contact() {
     // Campo trampa: los humanos no lo ven; si viene lleno, es un bot.
     if (form.elements.botcheck?.checked) return
 
+    setStatus('sending')
+
+    // --- Modo principal: función propia /api/contact (Gmail, sin spam) ---
+    const payload = {
+      name: data.name.trim(),
+      email: data.email.trim(),
+      subject: data.subject.trim(),
+      message: data.message.trim(),
+      lang,
+    }
+    const viaApi = await sendViaApi(payload)
+    if (viaApi === 'sent') {
+      setStatus('sent')
+      setData(EMPTY)
+      return
+    }
+    if (viaApi === 'error') {
+      setStatus('error')
+      return
+    }
+    // viaApi === 'unavailable' (sin configurar o en `npm run dev`): respaldo.
+
     // --- Modo B: sin clave -> abrir la app de correo del visitante ---
     if (!ACCESS_KEY) {
       const a = document.createElement('a')
@@ -97,19 +142,18 @@ export default function Contact() {
       return
     }
 
-    // --- Modo A: envío directo vía Web3Forms ---
-    setStatus('sending')
+    // --- Modo A: respaldo vía Web3Forms ---
     try {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: ACCESS_KEY,
-          name: data.name.trim(),
-          email: data.email.trim(), // Web3Forms lo usa como "responder a"
-          subject: `[Portafolio] ${data.subject.trim()}`,
-          message: data.message.trim(),
-          from_name: 'Portafolio — formulario de contacto',
+          name: payload.name,
+          email: payload.email, // Web3Forms lo usa como "responder a"
+          subject: `Mensaje de ${payload.name}: ${payload.subject}`,
+          message: payload.message,
+          from_name: 'Portafolio Contacto',
           // El correo te llega en español; esto indica en qué idioma escribió el visitante.
           idioma: lang === 'en' ? 'Inglés' : 'Español',
         }),
@@ -217,6 +261,7 @@ export default function Contact() {
                 value={`/in/${profile.linkedinUser}`}
                 href={profile.linkedin}
               />
+              <LinkRow label={ui.cv.label} value={ui.cv.value} href={cvUrl} download />
 
               <div className="py-5">
                 <dt className="label text-ash">{t.location}</dt>
@@ -346,13 +391,13 @@ export default function Contact() {
   )
 }
 
-function LinkRow({ label, value, href }) {
+function LinkRow({ label, value, href, download = false }) {
+  const Arrow = download ? Icons.download : Icons.arrowUpRight
   return (
     <div className="border-b border-bone/15">
       <a
         href={href}
-        target="_blank"
-        rel="noreferrer noopener"
+        {...(download ? { download: true } : { target: '_blank', rel: 'noreferrer noopener' })}
         className="group flex items-center justify-between gap-4 py-5"
       >
         <div>
@@ -361,7 +406,7 @@ function LinkRow({ label, value, href }) {
             {value}
           </dd>
         </div>
-        <Icons.arrowUpRight className="h-5 w-5 text-ash transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
+        <Arrow className="h-5 w-5 text-ash transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
       </a>
     </div>
   )

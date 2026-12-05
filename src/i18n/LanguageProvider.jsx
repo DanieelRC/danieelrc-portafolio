@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import en from '../data/content.en'
 import es from '../data/content.es'
 import {
+  cv,
   githubUrl,
   logoMarquee,
   moreProjectLinks,
@@ -27,17 +28,18 @@ const STORAGE_KEY = 'drc:lang'
 const DICTS = { en, es }
 
 /** Une los textos de un idioma con los datos compartidos (enlaces, logos). */
-function build(dict) {
+function build(dict, lang) {
   return {
     ...dict,
     profile: { ...profile, ...dict.profile },
     githubUrl,
+    cvUrl: cv[lang],
     logoMarquee,
     projects: dict.projects.map((p) => ({ ...p, ...projectLinks[p.id] })),
     moreProjects: dict.moreProjects.map((p) => ({ ...p, ...moreProjectLinks[p.id] })),
   }
 }
-const CONTENT = { en: build(en), es: build(es) }
+const CONTENT = { en: build(en, 'en'), es: build(es, 'es') }
 
 function initialLang() {
   try {
@@ -65,7 +67,13 @@ export function LanguageProvider({ children }) {
     const { meta } = CONTENT[lang]
     document.documentElement.lang = lang
     document.title = meta.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description)
+    const setMeta = (sel, v) => document.querySelector(sel)?.setAttribute('content', v)
+    setMeta('meta[name="description"]', meta.description)
+    setMeta('meta[property="og:title"]', meta.title)
+    setMeta('meta[property="og:description"]', meta.description)
+    setMeta('meta[name="twitter:title"]', meta.title)
+    setMeta('meta[name="twitter:description"]', meta.description)
+    setMeta('meta[property="og:locale"]', lang === 'es' ? 'es_MX' : 'en_US')
 
     try {
       localStorage.setItem(STORAGE_KEY, lang)
