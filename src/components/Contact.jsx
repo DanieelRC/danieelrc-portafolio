@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
+import * as m from 'framer-motion/m'
 import SectionLabel from './ui/SectionLabel'
 import SplitText from './ui/SplitText'
 import Magnetic from './ui/Magnetic'
@@ -7,6 +8,7 @@ import Icons from './ui/Icons'
 import { useContent, useLanguage } from '../i18n/LanguageProvider'
 import { profile as shared } from '../data/content.shared'
 import { EASE, fadeUp, stagger, viewportOnce } from '../lib/motion'
+import { chord } from '../lib/sound'
 
 /**
  * CONTACTO — apartado para enviar un correo.
@@ -122,6 +124,7 @@ export default function Contact() {
     const viaApi = await sendViaApi(payload)
     if (viaApi === 'sent') {
       setStatus('sent')
+      chord()
       setData(EMPTY)
       return
     }
@@ -161,6 +164,7 @@ export default function Contact() {
       const json = await res.json().catch(() => ({}))
       if (!res.ok || json.success === false) throw new Error('send failed')
       setStatus('sent')
+      chord()
       setData(EMPTY)
     } catch {
       setStatus('error')
@@ -192,20 +196,20 @@ export default function Contact() {
 
         <div className="mt-14 grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
           {/* ============ Columna izquierda: contacto directo ============ */}
-          <motion.div
+          <m.div
             variants={stagger(0.1)}
             initial="hidden"
             whileInView="visible"
             viewport={viewportOnce}
           >
-            <motion.p
+            <m.p
               variants={fadeUp}
               className="max-w-md text-lg leading-relaxed text-ash"
             >
               {contact.blurb}
-            </motion.p>
+            </m.p>
 
-            <motion.div variants={fadeUp} className="mt-10">
+            <m.div variants={fadeUp} className="mt-10">
               <Magnetic strength={0.25}>
                 <a
                   href={directMail}
@@ -216,31 +220,32 @@ export default function Contact() {
                   <Icons.arrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </Magnetic>
-            </motion.div>
+            </m.div>
 
-            <motion.dl variants={fadeUp} className="mt-12 border-t border-bone/15">
+            <m.ul variants={fadeUp} className="mt-12 border-t border-bone/15">
               {/* Correo + copiar */}
-              <div className="flex items-center justify-between gap-4 border-b border-bone/15 py-5">
+              <li className="flex items-center justify-between gap-4 border-b border-bone/15 py-5">
                 <div className="min-w-0">
-                  <dt className="label text-ash">{t.email}</dt>
-                  <dd className="mt-1.5 truncate font-display text-lg font-medium text-bone">
-                    <a href={directMail} className="transition-colors hover:text-accent">
-                      {profile.email}
-                    </a>
-                  </dd>
+                  <p className="label text-ash">{t.email}</p>
+                  <a
+                    href={directMail}
+                    className="mt-0.5 flex min-h-11 items-center break-all font-display text-lg font-medium text-bone transition-colors hover:text-accent"
+                  >
+                    {profile.email}
+                  </a>
                 </div>
                 <button
                   type="button"
                   onClick={copyEmail}
                   aria-label={t.copyAria}
-                  className="label flex shrink-0 items-center gap-2 rounded-full border border-bone/20 px-4 py-2 text-ash transition-colors duration-300 hover:border-accent hover:text-accent"
+                  className="label flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-bone/25 px-4 text-ash transition-colors duration-300 hover:border-accent hover:text-accent"
                 >
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
+                    <m.span
                       key={copied ? 'ok' : 'copy'}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
+                      initial={{ opacity: 0, transform: 'translateY(6px)' }}
+                      animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                      exit={{ opacity: 0, transform: 'translateY(-6px)' }}
                       transition={{ duration: 0.18 }}
                       className={`flex items-center gap-2 ${copied ? 'text-accent' : ''}`}
                     >
@@ -250,10 +255,10 @@ export default function Contact() {
                         <Icons.copy className="h-3.5 w-3.5" />
                       )}
                       {copied ? t.copied : t.copy}
-                    </motion.span>
+                    </m.span>
                   </AnimatePresence>
                 </button>
-              </div>
+              </li>
 
               <LinkRow label="GitHub" value={`@${profile.githubUser}`} href={profile.github} />
               <LinkRow
@@ -263,17 +268,17 @@ export default function Contact() {
               />
               <LinkRow label={ui.cv.label} value={ui.cv.value} href={cvUrl} download />
 
-              <div className="py-5">
-                <dt className="label text-ash">{t.location}</dt>
-                <dd className="mt-1.5 font-display text-lg font-medium text-bone">
+              <li className="py-5">
+                <p className="label text-ash">{t.location}</p>
+                <p className="mt-1.5 font-display text-lg font-medium text-bone">
                   {profile.location}
-                </dd>
-              </div>
-            </motion.dl>
-          </motion.div>
+                </p>
+              </li>
+            </m.ul>
+          </m.div>
 
           {/* ============ Columna derecha: formulario ============ */}
-          <motion.form
+          <m.form
             onSubmit={handleSubmit}
             noValidate
             variants={fadeUp}
@@ -384,7 +389,7 @@ export default function Contact() {
                 )}
               </AnimatePresence>
             </div>
-          </motion.form>
+          </m.form>
         </div>
       </div>
     </section>
@@ -394,21 +399,21 @@ export default function Contact() {
 function LinkRow({ label, value, href, download = false }) {
   const Arrow = download ? Icons.download : Icons.arrowUpRight
   return (
-    <div className="border-b border-bone/15">
+    <li className="border-b border-bone/15">
       <a
         href={href}
         {...(download ? { download: true } : { target: '_blank', rel: 'noreferrer noopener' })}
         className="group flex items-center justify-between gap-4 py-5"
       >
         <div>
-          <dt className="label text-ash">{label}</dt>
-          <dd className="mt-1.5 font-display text-lg font-medium text-bone transition-colors duration-300 group-hover:text-accent">
+          <p className="label text-ash">{label}</p>
+          <p className="mt-1.5 font-display text-lg font-medium text-bone transition-colors duration-300 group-hover:text-accent">
             {value}
-          </dd>
+          </p>
         </div>
-        <Arrow className="h-5 w-5 text-ash transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
+        <Arrow className="h-5 w-5 text-ash transition duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
       </a>
-    </div>
+    </li>
   )
 }
 
@@ -432,8 +437,8 @@ function Field({ as = 'input', name, label, error, className = '', ...rest }) {
           rows={as === 'textarea' ? 4 : undefined}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`peer w-full resize-none border-0 border-b bg-transparent px-0 py-3 text-base text-bone placeholder:text-bone/25 focus:outline-none ${
-            error ? 'border-red-400/70' : 'border-bone/20'
+          className={`peer w-full resize-none border-0 border-b bg-transparent px-0 py-3 text-base text-bone placeholder:text-bone/55 focus:outline-none ${
+            error ? 'border-red-400/70' : 'border-bone/45'
           }`}
           {...rest}
         />
@@ -444,16 +449,16 @@ function Field({ as = 'input', name, label, error, className = '', ...rest }) {
       </div>
       <AnimatePresence>
         {error && (
-          <motion.p
+          <m.p
             id={errorId}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, transform: 'translateY(-4px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: EASE }}
             className="mt-2 text-xs text-red-400"
           >
             {error}
-          </motion.p>
+          </m.p>
         )}
       </AnimatePresence>
     </div>
@@ -462,10 +467,10 @@ function Field({ as = 'input', name, label, error, className = '', ...rest }) {
 
 function Status({ children, tone }) {
   return (
-    <motion.p
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
+    <m.p
+      initial={{ opacity: 0, transform: 'translateY(8px)' }}
+      animate={{ opacity: 1, transform: 'translateY(0px)' }}
+      exit={{ opacity: 0, transform: 'translateY(-8px)' }}
       transition={{ duration: 0.4, ease: EASE }}
       className={`flex items-start gap-2.5 text-sm leading-relaxed ${
         tone === 'ok' ? 'text-accent' : 'text-red-400'
@@ -473,6 +478,6 @@ function Status({ children, tone }) {
     >
       {tone === 'ok' && <Icons.check className="mt-0.5 h-4 w-4 shrink-0" />}
       <span>{children}</span>
-    </motion.p>
+    </m.p>
   )
 }

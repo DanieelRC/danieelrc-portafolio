@@ -1,71 +1,31 @@
-import { useRef } from 'react'
-import {
-  motion,
-  useAnimationFrame,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-} from 'framer-motion'
+import { useEffect, useRef } from 'react'
 import { useContent } from '../i18n/LanguageProvider'
 
 /**
  * CINTA DE VELOCIDAD
- * Dos filas de texto gigante que se deslizan en sentidos opuestos. Su
- * velocidad se suma a la del scroll, y si subes en vez de bajar, invierten
- * el sentido.
- *
- * Cómo funciona: en cada frame se avanza `baseX` según la velocidad base más
- * un factor derivado de la velocidad del scroll (useVelocity, suavizada con
- * un spring). `baseX` se envuelve en el rango [-25%, 0%] — la pista contiene
- * 4 copias del texto, así que -25% es exactamente una copia y el salto de
- * vuelta es invisible.
+ * Dos filas de texto gigante en sentidos opuestos, movidas por CSS. JavaScript
+ * solo cambia la velocidad de reproducción mientras hay scroll y la devuelve a
+ * su ritmo después; en reposo no hace nada.
  *
  * AJUSTES:
- *  • `speed` de cada <Row>  = velocidad en reposo (% por segundo)
- *  • el rango [0, 1000] -> [0, 4] de `factor` = cuánto acelera el scroll
+ *  • `--animate-marquee-big` en index.css = velocidad en reposo
+ *  • BOOST = cuánto acelera el scroll · MAX = tope de velocidad
  */
-const COPIES = 4
-const wrap = (min, max, v) => {
-  const range = max - min
-  return ((((v - min) % range) + range) % range) + min
-}
+const BOOST = 1.6 // velocidad extra por cada px/ms de scroll
+const MAX = 6
 
-function Row({ speed, outline }) {
+function Row({ outline }) {
   const { bigMarquee } = useContent()
-  const ref = useRef(null)
-  // Fuera de pantalla no se calcula nada.
-  const inView = useInView(ref, { margin: '200px 0px' })
-  const reduce = useReducedMotion()
-
-  const baseX = useMotionValue(0)
-  const { scrollY } = useScroll()
-  const velocity = useVelocity(scrollY)
-  const smooth = useSpring(velocity, { damping: 50, stiffness: 400 })
-  const factor = useTransform(smooth, [0, 1000], [0, 4], { clamp: false })
-  const direction = useRef(1)
-
-  const x = useTransform(baseX, (v) => `${wrap(-100 / COPIES, 0, v)}%`)
-
-  useAnimationFrame((_, delta) => {
-    if (!inView || reduce) return
-    const f = factor.get()
-    if (f < 0) direction.current = -1
-    else if (f > 0) direction.current = 1
-
-    let move = direction.current * speed * (delta / 1000)
-    move += direction.current * move * Math.abs(f)
-    baseX.set(baseX.get() + move)
-  })
-
   return (
-    <div ref={ref} className="overflow-hidden">
-      <motion.div style={{ x }} className="flex w-max whitespace-nowrap">
-        {Array.from({ length: COPIES }, (_, c) => (
-          <div key={c} aria-hidden={c > 0 ? 'true' : undefined} className="flex shrink-0">
+    <div aria-hidden={outline ? 'true' : undefined} className="overflow-hidden">
+      {/* Dos copias: al llegar a -50% el bucle es imperceptible. */}
+      <div
+        className={`marquee-track flex w-max animate-marquee-big whitespace-nowrap will-change-transform ${
+          outline ? '[animation-direction:reverse]' : ''
+        }`}
+      >
+        {[0, 1].map((copy) => (
+          <div key={copy} aria-hidden={copy > 0 ? 'true' : undefined} className="flex shrink-0">
             {bigMarquee.map((word, i) => (
               <span
                 key={word}
@@ -75,27 +35,73 @@ function Row({ speed, outline }) {
                 }`}
               >
                 <span className="px-[0.18em]">{word}</span>
-                <span aria-hidden="true" className="text-[0.4em] text-accent">
+                <span
+                  aria-hidden="true"
+                  className="text-[0.4em] text-accent [-webkit-text-stroke:0]"
+                >
                   ✦
                 </span>
               </span>
             ))}
           </div>
         ))}
-      </motion.div>
+      </div>
     </div>
   )
 }
 
 export default function VelocityMarquee() {
   const { ui } = useContent()
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const section = ref.current
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const tracks = [...section.querySelectorAll('.marquee-track')].flatMap((el) => el.getAnimations())
+    let applied = 1
+    let rate = 1
+    let frame = 0
+    let lastY = 0
+    let lastT = 0
+
+    // Vuelve a la velocidad normal poco a poco y se detiene.
+    function settle() {
+      rate += (1 - rate) * 0.08
+      if (rate - 1 < 0.05) rate = 1
+      if (Math.abs(rate - applied) > 0.15 || rate === 1) {
+        applied = rate
+        tracks.forEach((a) => a.updatePlaybackRate(rate))
+      }
+      frame = rate === 1 ? 0 : requestAnimationFrame(settle)
+    }
+
+    function onScroll() {
+      const now = performance.now()
+      const speed = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT)
+      const fresh = now - lastT < 200 // descarta el salto tras una pausa
+      lastY = window.scrollY
+      lastT = now
+      if (!fresh) return
+      rate = Math.max(rate, Math.min(MAX, 1 + speed * BOOST))
+      if (!frame) frame = requestAnimationFrame(settle)
+    }
+
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) window.addEventListener('scroll', onScroll, { passive: true })
+      else window.removeEventListener('scroll', onScroll)
+    })
+    io.observe(section)
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
   return (
-    <section
-      aria-label={ui.workAreas}
-      className="border-y border-bone/15 py-8 sm:py-12"
-    >
-      <Row speed={-1.6} outline={false} />
-      <Row speed={1.6} outline />
+    <section ref={ref} aria-label={ui.workAreas} className="border-y border-bone/15 py-8 sm:py-12">
+      <Row outline={false} />
+      <Row outline />
     </section>
   )
 }

@@ -1,33 +1,24 @@
-import { motion } from 'framer-motion'
+import * as m from 'framer-motion/m'
 import SplitText from './ui/SplitText'
 import Icons from './ui/Icons'
 import { useContent } from '../i18n/LanguageProvider'
-import { EASE, stagger, viewportOnce } from '../lib/motion'
+import { fadeUp, stagger, viewportOnce } from '../lib/motion'
 
 /**
  * MÁS EN GITHUB — cuadrícula de proyectos secundarios bajo los destacados.
  *
- * Animación: las tarjetas entran en cascada (subida + leve escala). Al pasar
- * el cursor, una línea de acento recorre el borde superior y la flecha se
- * desplaza. Toda la tarjeta es un enlace al repositorio.
+ * Animación: las tarjetas entran en cascada. Al pasar el cursor las sigue una
+ * luz (ui/CursorGlow.jsx) y una línea de acento recorre el borde superior.
+ * Toda la tarjeta enlaza al repositorio, si lo hay.
  *
- * AJUSTES: `stagger(0.08)` = ritmo de la cascada; `card` = movimiento de entrada.
+ * AJUSTES: `stagger(0.08)` = ritmo de la cascada; `fadeUp` = movimiento de entrada.
  */
-const card = {
-  hidden: { opacity: 0, y: 40, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.9, ease: EASE },
-  },
-}
 
 export default function OpenSource() {
   const { githubUrl, moreProjects, ui } = useContent()
   const t = ui.openSource
   return (
-    <section aria-labelledby="mas-github" className="relative py-24 sm:py-32">
+    <section aria-label={t.srTitle} className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10">
         <div className="grid gap-6 md:grid-cols-2 md:items-end">
           <div>
@@ -43,12 +34,8 @@ export default function OpenSource() {
             {t.intro}
           </p>
         </div>
-        {/* id en un elemento visible para aria-labelledby */}
-        <span id="mas-github" className="sr-only">
-          {t.srTitle}
-        </span>
 
-        <motion.ul
+        <m.ul
           variants={stagger(0.08)}
           initial="hidden"
           whileInView="visible"
@@ -56,8 +43,12 @@ export default function OpenSource() {
           className="mt-14 grid gap-px border border-bone/15 bg-bone/15 md:grid-cols-2 lg:grid-cols-3"
         >
           {moreProjects.map((p) => (
-            <motion.li key={p.repo} variants={card} className="bg-ink">
-              <article className="group relative flex h-full flex-col p-7 transition-colors duration-500 hover:bg-coal sm:p-8">
+            <m.li key={p.id} variants={fadeUp} className="bg-ink">
+              <article
+                data-glow
+                className="group relative isolate flex h-full flex-col overflow-clip p-7 sm:p-8"
+              >
+                <span aria-hidden="true" className="glow" />
                 {/* Línea de acento que recorre el borde superior al hover */}
                 <span
                   aria-hidden="true"
@@ -72,14 +63,18 @@ export default function OpenSource() {
                 <h3 className="mt-6 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-bone">
                   {/* El título es el enlace principal; ::after lo extiende a
                       toda la tarjeta sin anidar enlaces. */}
-                  <a
-                    href={p.repo}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-                  >
-                    {p.name}
-                  </a>
+                  {p.repo ? (
+                    <a
+                      href={p.repo}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+                    >
+                      {p.name}
+                    </a>
+                  ) : (
+                    p.name
+                  )}
                 </h3>
                 <p className="mt-2 font-serif text-lg italic leading-snug text-bone/70">
                   {p.kind}
@@ -88,43 +83,36 @@ export default function OpenSource() {
                 <p className="mt-5 flex-1 text-sm leading-relaxed text-ash">{p.summary}</p>
 
                 <ul className="mt-6 flex flex-wrap gap-1.5">
-                  {p.stack.map((t) => (
+                  {p.stack.map((tech) => (
                     <li
-                      key={t}
-                      className="label rounded-full border border-bone/15 px-2.5 py-1 text-[0.625rem] text-ash"
+                      key={tech}
+                      className="rounded-full border border-bone/20 px-2.5 py-1 text-xs text-ash"
                     >
-                      {t}
+                      {tech}
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-7 flex items-center justify-between gap-4 border-t border-bone/10 pt-5">
-                  <span className="label flex items-center gap-2 text-bone">
-                    <Icons.github className="h-3.5 w-3.5" />
-                    {t.repository}
-                  </span>
-                  {p.link ? (
-                    // Por encima del enlace extendido (z-10) para ser clicable.
-                    <a
-                      href={p.link}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="label relative z-10 border-b border-accent/50 pb-0.5 text-accent transition-colors hover:border-accent"
-                    >
-                      {t.live}
-                    </a>
-                  ) : (
-                    <Icons.arrowUpRight className="h-4 w-4 text-ash transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
-                  )}
-                </div>
+                {p.repo && (
+                  <p
+                    aria-hidden="true"
+                    className="mt-7 flex items-center justify-between gap-4 border-t border-bone/10 pt-5 text-sm text-bone"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Icons.github className="h-4 w-4" />
+                      {t.repository}
+                    </span>
+                    <Icons.arrowUpRight className="h-4 w-4 text-ash transition duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
+                  </p>
+                )}
               </article>
-            </motion.li>
+            </m.li>
           ))}
 
           {/* Tarjeta final: enlace al perfil completo. Además cierra la
               cuadrícula (sin ella, un número impar de proyectos deja un
               hueco). Al hover se rellena con el color de acento. */}
-          <motion.li variants={card} className="bg-ink">
+          <m.li variants={fadeUp} className="bg-ink">
             <a
               href={githubUrl}
               target="_blank"
@@ -146,8 +134,8 @@ export default function OpenSource() {
                 </p>
               </div>
             </a>
-          </motion.li>
-        </motion.ul>
+          </m.li>
+        </m.ul>
       </div>
     </section>
   )

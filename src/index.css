@@ -13,7 +13,7 @@
   --color-ink: #0a0a0a; /* fondo */
   --color-coal: #141414; /* superficies */
   --color-bone: #ededea; /* texto principal */
-  --color-ash: #8a8a85; /* texto secundario */
+  --color-ash: #9a9a94; /* texto secundario */
   --color-accent: #27bef5; /* único acento */
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
@@ -21,16 +21,46 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Velocidad del carrusel de logos: cambia los 40s. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Velocidad de las cintas: cambia los segundos. */
   --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-big: marquee 34s linear infinite;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
+/* Tipografías propias (public/fonts, subconjunto latino, licencia OFL). */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/bricolagegrotesque.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrumentserif.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/inter.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/jetbrainsmono.woff2') format('woff2');
+}
+
+/* PROYECTOS EN HORIZONTAL. La misma condición está en HORIZONTAL, dentro de
+   components/Projects.jsx: si cambias una, cambia la otra. Deja fuera teléfonos
+   girados y tabletas, donde las tarjetas no caben o el tacto se siente raro. */
+@custom-variant horiz {
+  @media (min-width: 1024px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    @slot;
   }
 }
 
@@ -39,6 +69,9 @@
     scroll-behavior: smooth;
     /* Compensa la navbar fija al saltar con anclas. */
     scroll-padding-top: 5rem;
+    /* Evita que la página salte al abrir un caso de estudio o el menú. */
+    scrollbar-gutter: stable;
+    background-color: var(--color-ink);
   }
 
   body {
@@ -51,16 +84,15 @@
     overflow-x: clip;
   }
 
-  /* Grano de película: una capa fija y estática sobre toda la página.
-     No usa blend-modes ni se anima, así que su costo es prácticamente nulo. */
+  /* Grano de película: una imagen pequeña repetida, fija y sin animar. */
   body::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: 90;
     pointer-events: none;
-    opacity: 0.055;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.045;
+    background-image: url('./assets/grain.webp');
   }
 
   h1,
@@ -68,6 +100,10 @@
   h3 {
     font-family: var(--font-display);
     letter-spacing: -0.035em;
+  }
+
+  button {
+    cursor: pointer;
   }
 
   ::selection {
@@ -91,8 +127,8 @@
     border-radius: 99px;
   }
 
-  /* ACCESIBILIDAD: sin movimiento si el sistema lo pide. Los componentes JS
-     además usan useReducedMotion / <MotionConfig reducedMotion="user">. */
+  /* ACCESIBILIDAD: sin movimiento si el sistema lo pide. main.jsx apaga además
+     las animaciones de Motion. */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -101,22 +137,255 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
 }
 
-/* Texto solo con contorno (títulos "fantasma"). */
+/* Texto solo con contorno. El relleno del color del fondo tapa los trazos
+   internos que dejan las letras de una fuente variable. */
 @utility text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-bone) 45%, transparent);
+  color: var(--color-ink);
+  -webkit-text-stroke: 2px color-mix(in oklab, var(--color-bone) 40%, var(--color-ink));
+  paint-order: stroke fill;
 }
 
 /* Etiqueta mono pequeña, usada en toda la página. */
 @utility label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* =============================================================================
+   ENTRADAS EN CSS (Hero y repetición de ArticulIA)
+   Corren antes de que cargue JavaScript, así el texto principal no espera.
+   `--i` = posición en la cascada · `--d` = retraso inicial
+   ========================================================================== */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes mask-up {
+  from {
+    transform: translateY(115%);
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.6);
+  }
+}
+
+@utility enter-mask {
+  animation: mask-up 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--d, 0s) + var(--i, 0) * 35ms);
+}
+@utility enter-slide {
+  animation: slide-up 0.9s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0s);
+}
+@utility enter-fade {
+  animation: appear 0.25s linear both;
+  animation-delay: var(--d, 0s);
+}
+@utility enter-stamp {
+  animation: stamp 0.35s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* =============================================================================
+   ANIMACIONES LIGADAS AL SCROLL
+   Van en CSS para que las mueva la GPU, sin JavaScript por cuadro. Sin soporte
+   del navegador, o con movimiento reducido, todo queda visible y estático
+   (Proyectos tiene un respaldo en Projects.jsx).
+   ========================================================================== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Barra de progreso de lectura */
+    .read-progress {
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* Hero: se encoge y desvanece al salir */
+    .hero {
+      view-timeline: --hero block;
+    }
+    .hero-exit {
+      animation: hero-exit linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+      will-change: transform;
+    }
+
+    /* Perfil: bloque fijado; cada frase se ilumina en su tramo.
+       AJUSTE: más alto = más scroll para leerlo. */
+    .about-pin {
+      view-timeline: --about block;
+      height: 170vh;
+    }
+    .about-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+    .about-phrase {
+      animation: light-up linear both;
+      animation-timeline: --about;
+      animation-range: contain calc(var(--i) / var(--n) * 80%) contain
+        calc((var(--i) + 1.5) / var(--n) * 80%);
+    }
+
+    /* Proyectos: la pista avanza 1 px por cada px de scroll.
+       `--travel` lo mide Projects.jsx. */
+    .work-section {
+      view-timeline: --work block;
+    }
+
+    /* Trayectoria: la punta de la línea va al 60% de la pantalla */
+    .journey-list {
+      view-timeline: --journey block;
+      view-timeline-inset: 60% 39.9%;
+    }
+    .journey-line {
+      animation: grow-y linear both;
+      animation-timeline: --journey;
+      animation-range: cover 0% cover 100%;
+    }
+
+    /* Nombre gigante del footer */
+    .footer {
+      view-timeline: --footer block;
+    }
+    .footer-name {
+      animation: footer-name linear both;
+      animation-timeline: --footer;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+
+  @media (min-width: 1024px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .work-track {
+      animation: work-slide linear both;
+      animation-timeline: --work;
+      animation-range: contain 0% contain 100%;
+      will-change: transform;
+    }
+    .work-progress {
+      animation: grow-x linear both;
+      animation-timeline: --work;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes hero-exit {
+  75% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(18%) scale(0.86);
+  }
+}
+@keyframes light-up {
+  from {
+    opacity: 0.16;
+  }
+}
+@keyframes work-slide {
+  to {
+    transform: translate3d(calc(-1 * var(--travel, 0px)), 0, 0);
+  }
+}
+@keyframes footer-name {
+  from {
+    transform: translateX(-12%);
+  }
+}
+
+/* =============================================================================
+   LUZ DE CURSOR — ui/CursorGlow.jsx mueve `.glow` dentro de cada [data-glow].
+   El degradado ya está pintado: solo cambia `transform` y `opacity`.
+   ========================================================================== */
+.glow {
+  position: absolute;
+  z-index: -1; /* detrás del contenido: la tarjeta lleva `isolate` */
+  top: -260px;
+  left: -260px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-accent) 20%, transparent),
+    transparent
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-glow]:hover > .glow {
+    opacity: 1;
+  }
+}
+
+/* =============================================================================
+   VIEW TRANSITIONS — la tarjeta se transforma en su caso de estudio (`work`) y
+   el cambio de idioma se funde (`root`).
+   ========================================================================== */
+.case-study {
+  view-transition-name: work;
+}
+::view-transition-group(work) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(work),
+::view-transition-new(work) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* =============================================================================
+   MODO LIGERO — lib/device.js pone `data-lite` en equipos lentos, o el
+   visitante con el botón "Pausar movimiento".
+   ========================================================================== */
+[data-lite] {
+  & body::after,
+  & .glow {
+    display: none;
+  }
+  & .marquee-track,
+  & .ping {
+    animation-play-state: paused;
+  }
 }

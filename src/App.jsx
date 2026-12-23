@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { MotionConfig, animate, useReducedMotion } from 'framer-motion'
-import { LanguageProvider, useLanguage } from './i18n/LanguageProvider'
-import Preloader from './components/Preloader'
-import Cursor from './components/ui/Cursor'
+import { useEffect } from 'react'
+import { LazyMotion, domAnimation } from 'framer-motion'
+import { LanguageProvider, useContent } from './i18n/LanguageProvider'
+import CursorGlow from './components/ui/CursorGlow'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -18,78 +17,51 @@ import Footer from './components/Footer'
  * Composición de la página. El orden de las secciones aquí es el orden en
  * pantalla; si lo cambias, actualiza también `nav` en data/content.en.js y content.es.js.
  *
- * <MotionConfig reducedMotion="user"> hace que Framer Motion respete la
- * preferencia "reducir movimiento" del sistema en todas las animaciones.
+ * <LazyMotion> carga solo la parte de Motion que se usa. Por eso los
+ * componentes importan `m` de 'framer-motion/m' y no `motion`.
  */
-
-// El preloader se muestra una sola vez por sesión del navegador.
-const SEEN_KEY = 'drc:intro-seen'
-function introSeen() {
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === '1'
-  } catch {
-    return false // almacenamiento bloqueado: simplemente se muestra
-  }
-}
-
-/**
- * Al cambiar de idioma el texto se reemplaza al instante; este fundido corto
- * (opacidad 0 → 1) suaviza el cambio. No remonta nada: el scroll, las
- * secciones fijadas y las animaciones ya reproducidas se conservan.
- * AJUSTE: `duration`.
- */
-function LangFade({ children }) {
-  const { lang } = useLanguage()
-  const ref = useRef(null)
-  const first = useRef(true)
-
+export default function App({ lang }) {
+  // Enlaces directos (/#contacto): las secciones cambian de alto al montar, así
+  // que se vuelve a saltar cuando ya midieron.
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    if (ref.current) animate(ref.current, { opacity: [0, 1] }, { duration: 0.35, ease: 'easeOut' })
-  }, [lang])
-
-  return <div ref={ref}>{children}</div>
-}
-
-export default function App() {
-  const reduce = useReducedMotion()
-  const [skipIntro] = useState(() => reduce || introSeen())
-  const [ready, setReady] = useState(skipIntro)
-
-  const handleDone = useCallback(() => {
-    setReady(true)
-    try {
-      sessionStorage.setItem(SEEN_KEY, '1')
-    } catch {
-      /* sin almacenamiento: no pasa nada */
-    }
+    const id = window.location.hash.slice(1)
+    if (!id) return
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }),
+    )
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   return (
-    <LanguageProvider>
-      <MotionConfig reducedMotion="user">
-        {!skipIntro && <Preloader onDone={handleDone} />}
-        <Cursor />
+    <LanguageProvider initial={lang}>
+      <LazyMotion features={domAnimation} strict>
+        <SkipLink />
+        <CursorGlow />
         <Navbar />
-
-        <LangFade>
-          <main>
-            <Hero ready={ready} />
-            <About />
-            <VelocityMarquee />
-            <Projects />
-            <OpenSource />
-            <Skills />
-            <Journey />
-            <Contact />
-          </main>
-
-          <Footer />
-        </LangFade>
-      </MotionConfig>
+        <main id="contenido" tabIndex={-1} className="outline-none">
+          <Hero />
+          <About />
+          <VelocityMarquee />
+          <Projects />
+          <OpenSource />
+          <Skills />
+          <Journey />
+          <Contact />
+        </main>
+        <Footer />
+      </LazyMotion>
     </LanguageProvider>
+  )
+}
+
+function SkipLink() {
+  const { ui } = useContent()
+  return (
+    <a
+      href="#contenido"
+      className="label fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-accent px-5 py-3.5 text-ink focus:translate-y-0"
+    >
+      {ui.skipToContent}
+    </a>
   )
 }

@@ -10,7 +10,7 @@ export default {
   meta: {
     title: 'Daniel Rodríguez Carreón — Full-Stack AI Engineer',
     description:
-      'Portafolio de Daniel Rodríguez Carreón, Full-Stack AI Engineer: soluciones completas de IA, del modelo y los datos al backend y la interfaz. Proyectos, experiencia y contacto.',
+      'Portafolio de Daniel Rodríguez Carreón, Full-Stack AI Engineer en Ciudad de México, disponible tiempo completo. Aplicaciones con LLMs que citan sus fuentes: RAG, agentes, React y Python.',
   },
 
   profile: {
@@ -28,28 +28,30 @@ export default {
   ],
 
   hero: {
-    eyebrow: 'Portafolio',
-    status: 'Disponible para nuevos proyectos',
+    status: 'Disponible tiempo completo',
     tagline:
-      'Entrego soluciones completas de IA: del modelo y los datos al backend y la interfaz, probadas y listas para producción.',
+      'Construyo aplicaciones con LLMs que citan sus fuentes y aguantan producción: un agente legal con 100% de citas válidas en 60 preguntas y un punto de venta que registra más de 500 ventas al día.',
     cta: 'Ver proyectos',
     ctaSecondary: 'Escríbeme',
+    /** Se muestran sobre el canvas del Hero; vienen de ejecuciones reales de ArticulIA. */
+    queries: [
+      { q: '¿Cuántos días de vacaciones me tocan?', a: 'LFT 76' },
+      { q: '¿Cuánto ISR me retienen?', a: null },
+    ],
+    noEvidence: 'Sin evidencia',
   },
 
   /** Lo que va entre *asteriscos* se pinta en itálica con el color de acento. */
   about: {
     label: 'Perfil',
     statement:
-      'Soy *Full-Stack AI Engineer*: entrego *soluciones completas de IA,* desde el modelo hasta la interfaz que usa la gente. Estudio Ingeniería en Inteligencia Artificial en ESCOM IPN, con enfoque en *modelos de lenguaje.* Mi base es el software —TypeScript, Python, React y Node.js— con proyectos desplegados en Vercel, Hostinger y Azure. Me interesa construir *soluciones prácticas* y explicar las decisiones técnicas a personas no técnicas.',
-    // `value` numérico -> contador animado. `text` -> se muestra tal cual.
+      'Soy *Full-Stack AI Engineer*: llevo modelos de lenguaje del prototipo a *herramientas que la gente usa a diario*. Concluí los créditos de Ingeniería en Inteligencia Artificial en ESCOM IPN y construyo con TypeScript, Python, React y Node.js. Me importan las *respuestas que se pueden comprobar* y explicar las decisiones técnicas a personas no técnicas.',
+    /** `value` sube desde 0; `prefix`, `suffix` y `decimals` son opcionales. */
     stats: [
-      { value: 11, label: 'proyectos entre producción, investigación y código abierto' },
-      { value: 3, label: 'plataformas de despliegue: Vercel, Hostinger y Azure' },
-      { value: 1, label: 'app móvil en producción para el negocio de un cliente' },
-      {
-        text: 'meses → semanas',
-        label: 'potencial de reducción al formular proyectos de ley con LegislaBot',
-      },
+      { value: 500, suffix: '+', label: 'ventas al día registra mi punto de venta en el negocio de un cliente' },
+      { value: 2.5, decimals: 1, suffix: '×', label: 'más rápida la búsqueda de ArticulIA: de 12.2 s a 4.9 s' },
+      { value: 100, suffix: '+', label: 'pruebas automatizadas en la integración continua de ArticulIA' },
+      { value: 10, prefix: 'Top ', label: 'finalista del Hackatón Genius Arena 2026, coordinando al equipo' },
     ],
     facts: [
       { k: 'Base', v: 'Ciudad de México' },
@@ -70,95 +72,145 @@ export default {
     'TypeScript',
   ],
 
-  /** Proyectos destacados. `repo`/`link` se agregan desde content.shared.js. */
+  /**
+   * PROYECTOS DESTACADOS. Enlaces e imágenes van en content.shared.js.
+   *  problem / solution / result -> en la tarjeta y en el caso de estudio
+   *  details                     -> solo en el caso de estudio
+   *  shots                       -> texto alternativo, uno por imagen de `media`
+   */
   projects: [
     {
       id: 'articulia',
       name: 'ArticulIA',
-      kind: 'Agente que responde dudas legales citando el artículo exacto',
+      kind: 'Agente legal que cita el artículo exacto',
       role: 'Diseño, desarrollo y evaluación · proyecto propio',
       period: 'Nov 2026 — En desarrollo',
-      highlight: '100% de citas válidas',
-      bullets: [
-        'Agente con LangGraph sobre seis leyes federales mexicanas (5,089 artículos): búsqueda híbrida de texto completo y embeddings bge-m3 en PostgreSQL con pgvector, más reranker.',
-        'Un verificador rechaza cualquier respuesta sin respaldo: cada cita se coteja contra los artículos recuperados y, si no hay evidencia, el sistema se abstiene en lugar de inventar.',
-        'Evaluado con un dataset propio de 60 preguntas: citas válidas 1.00, abstención correcta 1.00 y fidelidad Ragas 0.90. API FastAPI con streaming SSE, servidor MCP, control de gasto y despliegue con Docker.',
+      problem:
+        'Los chatbots generales responden dudas legales con seguridad y a veces citan artículos que no existen.',
+      solution:
+        'Un agente que busca en seis leyes federales mexicanas y bloquea toda respuesta sin un artículo que la respalde. Si no hay evidencia, lo dice.',
+      result: [
+        { value: '100%', label: 'de citas válidas en 60 preguntas' },
+        { value: '2.5×', label: 'más rápida la búsqueda: de 12.2 s a 4.9 s' },
+        { value: '100+', label: 'pruebas automatizadas en CI' },
+      ],
+      details: [
+        'Agente con LangGraph sobre 5,089 artículos: búsqueda híbrida de texto completo y embeddings bge-m3 en PostgreSQL con pgvector, más un reranker en cascada de dos modelos.',
+        'Un nodo verificador coteja cada cita contra los artículos recuperados antes de entregar la respuesta.',
+        'Evaluado con un dataset propio de 60 preguntas: citas válidas 1.00, abstención correcta 1.00 y fidelidad Ragas 0.90.',
+        'FastAPI con streaming SSE, interfaz en React/TypeScript, servidor MCP, control de gasto y Docker Compose.',
       ],
       stack: ['LangGraph', 'RAG híbrido', 'pgvector', 'FastAPI', 'Ragas', 'React', 'Docker'],
-    },
-    {
-      id: 'ecommerce',
-      name: 'E-commerce con IA',
-      kind: 'Recomendaciones por IA y dropshipping automatizado',
-      role: 'Full Stack Engineer · CID',
-      period: 'Mar 2026 — Presente',
-      highlight: 'RAG sobre el catálogo',
-      bullets: [
-        'Plataforma de e-commerce con pasarela de pagos en Stripe y cumplimiento automatizado de pedidos mediante la API de CJDropshipping.',
-        'Chatbot de recomendación de compras con la API de Grok (xAI), aplicando RAG sobre una base de datos vectorial en PostgreSQL con el catálogo de productos.',
-        'Arquitectura de búsqueda semántica que habilita recomendaciones personalizadas en tiempo real a partir de las consultas de los usuarios.',
+      shots: [
+        'ArticulIA responde sobre días de vacaciones con tres citas cotejadas y el texto del artículo 76 abierto a un lado',
+        'ArticulIA se abstiene de responder una duda de impuestos porque el corpus no tiene evidencia',
+        'Portada de ArticulIA: ninguna respuesta sin su artículo',
       ],
-      stack: ['Stripe', 'Grok (xAI)', 'RAG', 'PostgreSQL vectorial', 'CJDropshipping API'],
     },
     {
       id: 'pos',
       name: 'POS Móvil',
       kind: 'Punto de venta Android para una paletería',
-      role: 'Desarrollo completo · cliente real',
+      role: 'Desarrollo completo · freelance',
       period: 'Abr 2026 — Ago 2026',
-      highlight: 'En producción',
-      bullets: [
-        'Aplicación de punto de venta para Android con React Native, comercializada e implementada en producción para el negocio de un cliente.',
-        'Backend integrado con una base de datos en Supabase para gestionar inventario, ventas y control de caja en tiempo real.',
+      problem:
+        'Una paletería vende productos con tamaños, sabores y extras, y su dueño necesitaba saber qué se vendió y qué queda.',
+      solution:
+        'Una app Android que arma cada pedido, lo cobra, calcula el cambio y actualiza inventario y caja en tiempo real.',
+      result: [
+        { value: '500+', label: 'ventas registradas al día' },
+        { value: 'En uso', label: 'vendida y funcionando en el negocio del cliente' },
       ],
-      stack: ['React Native', 'Android', 'Supabase', 'Tiempo real'],
+      details: [
+        'App en React Native pensada para una tableta en el mostrador, con botones grandes y temas claro y oscuro.',
+        'Armador de helados con tamaño, recipiente, sabores y extras; el precio cambia con cada elección.',
+        'Backend en Supabase (PostgreSQL) para ventas, inventario y caja en tiempo real, con visibilidad diaria para el dueño.',
+      ],
+      stack: ['React Native', 'Android', 'Supabase', 'PostgreSQL', 'Tiempo real'],
+      shots: [
+        'Punto de venta en tema oscuro: productos con existencias y carrito abierto',
+        'Armador de helados con tamaño, recipiente, sabores y extras',
+        'Pantalla de cobro con efectivo recibido y cambio calculado',
+      ],
     },
     {
-      id: 'comunidad-viva',
-      name: 'Comunidad Viva',
-      kind: 'Gestión urbana y participación ciudadana',
-      role: 'Coordinación del equipo · Hackatón Genius Arena 2026',
-      period: 'Feb 2026 — Abr 2026',
-      highlight: 'Hackatón Genius Arena',
-      bullets: [
-        'Coordiné al equipo de desarrollo para diseñar una plataforma tipo red social orientada a la organización ciudadana y la priorización de infraestructura pública.',
-        'Modelos de Gemini e IBM Watson para simular visualmente el impacto de las obras, y Google Maps Platform para el mapeo georreferenciado de las propuestas.',
-        'Sistema de toma de decisiones con cálculo presupuestario automatizado y priorización democrática de las necesidades vecinales.',
+      id: 'busqueda-video',
+      name: 'Búsqueda en video para Alerta Amber',
+      kind: 'Encontrar personas en videovigilancia a partir de una descripción',
+      role: 'Integración, evaluación y despliegue · tesis',
+      period: 'Feb 2026 — En desarrollo',
+      problem: 'Una Alerta Amber describe la ropa con palabras. Alguien tiene que compararla con horas de videovigilancia.',
+      solution:
+        'Un sistema que lee la alerta, detecta y sigue a cada persona del video y busca coincidencias en lenguaje natural.',
+      result: [
+        { value: '2', label: 'etapas: detectar y seguir, luego comparar' },
+        { value: '3', label: 'personas en el equipo; coordino la integración' },
       ],
-      stack: ['Gemini', 'IBM Watson', 'Google Maps Platform', 'Liderazgo técnico'],
-    },
-    {
-      id: 'gestor-escolar',
-      name: 'Gestión Escolar + Asistente',
-      kind: 'Sistema de gestión escolar potenciado con un asistente de normativa académica',
-      role: 'Desarrollo full-stack e IA',
-      period: 'Ago 2025 — Dic 2025',
-      highlight: 'LLM local en CPU',
-      bullets: [
-        'Sistema de gestión escolar con React, Node.js y una base de datos SQL interna.',
-        'Dos versiones del chatbot de normativa: una sobre la API de un LLM externo y otra con un modelo Phi de Microsoft cuantizado, ejecutado localmente en CPU.',
-        'Lógica para resolver dudas de normativa y situaciones escolares: riesgo de reprobación, dictaminado, alumno regular o irregular.',
+      details: [
+        'Un OCR extrae la descripción de la ropa del documento de la alerta.',
+        'YOLO26 detecta y sigue a cada persona, lo que acota lo que debe revisar el modelo de visión y lenguaje.',
+        'FastVLM, de Apple, compara a cada persona con la descripción mediante consultas en lenguaje natural.',
       ],
-      stack: ['React', 'Node.js', 'SQL', 'Phi cuantizado', 'LLM API'],
+      stack: ['YOLO26', 'FastVLM', 'OCR', 'Visión por computadora'],
     },
     {
       id: 'legislabot',
       name: 'LegislaBot',
-      kind: 'Asistencia en la formulación de proyectos de ley',
+      kind: 'Redacción asistida de proyectos de ley',
       role: 'Diseño e implementación · SCRUM',
       period: 'Ene 2025 — Jul 2025',
-      highlight: 'Reconocido por el Senado',
-      bullets: [
-        'Aplicación web completa con TypeScript, React y Node.js bajo metodología ágil SCRUM.',
-        'Tecnologías de PLN para automatizar la estructuración y redacción de borradores de proyectos de ley para legisladores estatales.',
-        'Demostró el potencial de reducir la formulación de 1-3 meses a 1-3 semanas, logro reconocido de manera no publica por el Senado de la República.',
+      problem: 'Formular un proyecto de ley toma de uno a tres meses de investigación, estructura y redacción.',
+      solution:
+        'Una aplicación web que investiga el tema, propone títulos y capítulos, y redacta la iniciativa sección por sección en el formato oficial.',
+      result: [
+        { value: '1–3 sem', label: 'de redacción, antes 1–3 meses (piloto con un usuario)' },
+        { value: 'En línea', label: 'demo pública, sin crear cuenta' },
+      ],
+      details: [
+        'Aplicación web completa con TypeScript, React y Node.js bajo SCRUM.',
+        'PLN para estructurar y redactar iniciativas para legisladores estatales, con el texto a la vista mientras se escribe.',
+        'Validación de formato y exportación a PDF o Word.',
       ],
       stack: ['TypeScript', 'React', 'Node.js', 'PLN', 'Vercel'],
+      shots: [
+        'LegislaBot muestra una iniciativa de ejemplo terminada, con índice y revisión de formato',
+        'Inicio de LegislaBot: pregunta qué se quiere regular',
+      ],
     },
   ],
 
-  /** "Más en GitHub". `repo`/`link` se agregan desde content.shared.js. */
+  /** "Más en GitHub". `repo` se agrega desde content.shared.js. */
   moreProjects: [
+    {
+      id: 'comunidad-viva',
+      name: 'Comunidad Viva',
+      kind: 'La ciudadanía propone obras sobre un mapa',
+      year: '2026',
+      tag: 'Top 10 · Genius Arena',
+      summary:
+        'Coordiné al equipo que llegó a los 10 finalistas del Hackatón Genius Arena 2026. Gemini e IBM Watson simulan cómo se vería cada obra, con presupuesto estimado y prioridades vecinales.',
+      stack: ['Gemini', 'IBM Watson', 'Google Maps Platform', 'React'],
+    },
+    {
+      id: 'ecommerce',
+      name: 'E-commerce con IA',
+      kind: 'Asistente de compras y dropshipping automatizado',
+      year: '2026',
+      tag: 'En desarrollo',
+      summary:
+        'Chatbot de recomendación con la API de Grok (xAI), RAG y búsqueda semántica sobre un catálogo vectorial en PostgreSQL. Los pagos con Stripe y los pedidos con CJDropshipping están en integración.',
+      stack: ['Grok (xAI)', 'RAG', 'PostgreSQL', 'Stripe'],
+    },
+    {
+      id: 'gestor-escolar',
+      name: 'Gestión escolar + asistente',
+      kind: 'El mismo chatbot, en la nube y en un CPU',
+      year: '2025',
+      tag: 'LLM local',
+      summary:
+        'Sistema escolar con un asistente de normativa construido dos veces: con la API de un LLM externo (unos 7 s por respuesta) y con Phi de Microsoft cuantizado en CPU (alrededor de 1 min).',
+      stack: ['React', 'Node.js', 'SQL', 'Phi cuantizado'],
+    },
     {
       id: 'clearstreets',
       name: 'ClearStreets',
@@ -264,6 +316,16 @@ export default {
       ],
     },
     {
+      when: 'Abr 2026 — Ago 2026',
+      tag: 'Experiencia',
+      title: 'Desarrollo móvil freelance',
+      org: 'Punto de venta para una paletería',
+      points: [
+        'Desarrollé y vendí un punto de venta Android con React Native, en uso en el negocio del cliente, que registra más de 500 ventas al día.',
+        'Integré un backend en Supabase para ventas, inventario y control de caja en tiempo real.',
+      ],
+    },
+    {
       when: 'Nov 2026',
       tag: 'Capacitación',
       title: 'Bootcamp de Ciberseguridad',
@@ -322,20 +384,47 @@ export default {
     menuOpen: 'Menú',
     menuClose: 'Cerrar',
     goHome: 'Ir al inicio',
-    loading: 'Cargando',
-    portfolio: 'Portafolio',
     workAreas: 'Áreas de trabajo',
     sections: { projects: 'Proyectos', skills: 'Habilidades', journey: 'Trayectoria' },
     projects: {
       title: 'Trabajo seleccionado',
-      intro:
-        'Los proyectos más completos: producto, backend, datos e integración de modelos de lenguaje, de principio a fin.',
+      intro: 'Cuatro proyectos, cada uno con su problema, lo que construí y lo que resultó.',
       keepScrolling: 'Sigue bajando',
       outroLead: '¿El siguiente es',
       outroAccent: 'el tuyo?',
       writeMe: 'Escríbeme',
       code: 'Código en GitHub',
+      problem: 'Problema',
+      solution: 'Solución',
+      result: 'Resultado',
+      details: 'Cómo funciona',
+      stack: 'Stack',
+      open: 'Ver caso completo',
+      close: 'Cerrar',
+      gallery: 'Pantallas',
+      diagram: {
+        alert: 'Alerta Amber',
+        text: 'Descripción de ropa',
+        video: 'Videovigilancia',
+        people: 'Personas seguidas',
+        matches: 'Coincidencias',
+        alt: 'Diagrama: un OCR lee la descripción de la ropa en la Alerta Amber mientras YOLO26 detecta y sigue personas en el video. FastVLM compara ambas y devuelve coincidencias por revisar.',
+      },
     },
+    replay: {
+      title: 'Míralo responder',
+      badge: 'Ejecución grabada',
+      intro: 'Dos ejecuciones reales, reproducidas aquí.',
+      ask: 'Elige una pregunta',
+      steps: ['Busca', 'Reordena', 'Verifica'],
+      verified: 'Cotejado',
+      citations: 'citas',
+      abstained: 'Sin evidencia',
+      article: 'Texto del artículo',
+    },
+    motion: { pause: 'Pausar movimiento', play: 'Reanudar movimiento' },
+    sound: { on: 'Activar sonido', off: 'Silenciar sonido' },
+    skipToContent: 'Saltar al contenido',
     openSource: {
       label: 'Más en GitHub',
       title: 'Laboratorio y código abierto',
@@ -343,7 +432,6 @@ export default {
         'Visión por computadora, audio, optimización bioinspirada y herramientas: proyectos donde experimento y llevo los modelos más allá del aula.',
       srTitle: 'Más proyectos en GitHub',
       repository: 'Repositorio',
-      live: 'Ver en vivo',
       all: 'Ver todo mi GitHub',
     },
     skills: {

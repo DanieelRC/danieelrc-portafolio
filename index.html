@@ -5,19 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0a" />
     <title>Daniel Rodríguez Carreón — Full-Stack AI Engineer</title>
-    <meta
-      name="description"
-      content="Portfolio of Daniel Rodríguez Carreón, Full-Stack AI Engineer: complete AI solutions, from the model and the data to the backend and the interface. Projects, experience and contact."
-    />
+    <meta name="description" content="Portfolio of Daniel Rodríguez Carreón, Full-Stack AI Engineer in Mexico City, available full-time. LLM applications that cite their sources: RAG, agents, React and Python." />
     <meta name="author" content="Daniel Rodríguez Carreón" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="keywords" content="Daniel Rodríguez Carreón, AI Engineer, Full-Stack Developer, LLM, RAG, React, TypeScript, Python, ESCOM IPN, Mexico City, portfolio" />
 
-    <!-- URL canónica e idiomas. Si cambias de dominio, actualiza
-         https://danieelrc-portafolio.vercel.app aquí, en public/robots.txt y en public/sitemap.xml -->
+    <!-- Esta es la plantilla en inglés. scripts/prerender.mjs traduce título,
+         descripción, canonical y og:* para /es/ durante el build.
+         Si cambias de dominio, actualízalo aquí, en src/i18n/lang.js,
+         public/robots.txt y public/sitemap.xml. -->
     <link rel="canonical" href="https://danieelrc-portafolio.vercel.app/" />
     <link rel="alternate" hreflang="en" href="https://danieelrc-portafolio.vercel.app/" />
-    <link rel="alternate" hreflang="es" href="https://danieelrc-portafolio.vercel.app/?lang=es" />
+    <link rel="alternate" hreflang="es" href="https://danieelrc-portafolio.vercel.app/es/" />
     <link rel="alternate" hreflang="x-default" href="https://danieelrc-portafolio.vercel.app/" />
 
     <!-- Íconos -->
@@ -30,7 +29,7 @@
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Daniel Rodríguez Carreón" />
     <meta property="og:title" content="Daniel Rodríguez Carreón — Full-Stack AI Engineer" />
-    <meta property="og:description" content="Portfolio of Daniel Rodríguez Carreón, Full-Stack AI Engineer: complete AI solutions, from the model and the data to the backend and the interface. Projects, experience and contact." />
+    <meta property="og:description" content="Portfolio of Daniel Rodríguez Carreón, Full-Stack AI Engineer in Mexico City, available full-time. LLM applications that cite their sources: RAG, agents, React and Python." />
     <meta property="og:url" content="https://danieelrc-portafolio.vercel.app/" />
     <meta property="og:image" content="https://danieelrc-portafolio.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -42,7 +41,7 @@
     <meta property="profile:last_name" content="Rodríguez Carreón" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Daniel Rodríguez Carreón — Full-Stack AI Engineer" />
-    <meta name="twitter:description" content="Portfolio of Daniel Rodríguez Carreón, Full-Stack AI Engineer: complete AI solutions, from the model and the data to the backend and the interface. Projects, experience and contact." />
+    <meta name="twitter:description" content="Portfolio of Daniel Rodríguez Carreón, Full-Stack AI Engineer in Mexico City, available full-time. LLM applications that cite their sources: RAG, agents, React and Python." />
     <meta name="twitter:image" content="https://danieelrc-portafolio.vercel.app/og-image.png" />
 
     <!-- Datos estructurados para buscadores -->
@@ -106,29 +105,31 @@
       }
     </script>
 
-    <!-- Tipografías:
-         Bricolage Grotesque -> display (títulos gigantes)
-         Instrument Serif    -> itálica de énfasis
-         Inter               -> cuerpo
-         JetBrains Mono      -> etiquetas y datos -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Tipografías propias: ver @font-face en src/index.css -->
+    <link rel="preload" href="/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Quien eligió español antes (o llega con ?lang=es) va directo a /es/. -->
+    <script>
+      try {
+        var lang = new URLSearchParams(location.search).get('lang')
+        if (lang === 'en' || lang === 'es') localStorage.setItem('drc:lang', lang)
+        if (location.pathname === '/' && localStorage.getItem('drc:lang') === 'es')
+          location.replace('/es/' + location.search + location.hash)
+      } catch (e) {}
+    </script>
+    <!-- Sin JavaScript no hay animaciones de entrada: se muestra todo. -->
+    <noscript>
+      <style>
+        [style*='opacity:0'],
+        [style*='transform:'] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
-      <h1>Daniel Rodríguez Carreón</h1>
-      <p>Full-Stack AI Engineer · Mexico City</p>
-      <p>
-        <a href="https://github.com/DanieelRC">GitHub</a> ·
-        <a href="https://linkedin.com/in/danieeelrc">LinkedIn</a> ·
-        <a href="/cv/Daniel-Rodriguez-Carreon-CV-EN.pdf">CV</a>
-      </p>
-    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

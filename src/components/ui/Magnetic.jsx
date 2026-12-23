@@ -1,42 +1,32 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion'
 
 /**
- * <Magnetic> — el hijo es "atraído" por el cursor mientras está encima.
+ * <Magnetic> — el hijo es atraído por el cursor mientras está encima.
+ * El suavizado es una transición CSS: JavaScript solo fija el destino.
  *
- * AJUSTES:
- *  • strength  0–1: qué fracción de la distancia al centro se desplaza
- *  • el spring de abajo controla el rebote al soltar
+ * AJUSTE: strength 0–1 = fracción de la distancia al centro que se desplaza.
  */
-export default function Magnetic({ children, strength = 0.35, className = '' }) {
+export default function Magnetic({ children, strength = 0.3 }) {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 })
-  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 })
 
   function onMove(e) {
-    if (reduce || e.pointerType === 'touch') return
-    const r = ref.current.getBoundingClientRect()
-    x.set((e.clientX - (r.left + r.width / 2)) * strength)
-    y.set((e.clientY - (r.top + r.height / 2)) * strength)
+    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - (r.left + r.width / 2)) * strength
+    const y = (e.clientY - (r.top + r.height / 2)) * strength
+    ref.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
   }
 
-  function onLeave() {
-    x.set(0)
-    y.set(0)
-  }
-
+  // El contenedor no se mueve (mide siempre lo mismo); solo se mueve el hijo.
   return (
-    <motion.div
-      ref={ref}
+    <div
       onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      style={{ x: sx, y: sy }}
-      className={`inline-block ${className}`}
+      onPointerLeave={() => (ref.current.style.transform = '')}
+      className="inline-block"
     >
-      {children}
-    </motion.div>
+      <div ref={ref} className="transition-transform duration-500 ease-out-expo">
+        {children}
+      </div>
+    </div>
   )
 }

@@ -21,27 +21,45 @@ export const profile = {
 
 export const githubUrl = 'https://github.com/DanieelRC'
 
-/** Enlaces de los proyectos destacados, por `id`. */
+/**
+ * Imagen responsiva: `src/assets/work/<nombre>-800.webp` y `-1600.webp`.
+ * El orden debe coincidir con `shots` (texto alternativo) de cada idioma.
+ */
+const files = import.meta.glob('../assets/work/*.webp', { eager: true, import: 'default' })
+const shot = (name, height = 1000) => ({
+  src: files[`../assets/work/${name}-1600.webp`],
+  small: files[`../assets/work/${name}-800.webp`],
+  width: 1600,
+  height,
+})
+
+/** Proyectos destacados: enlaces e imágenes, por `id`. La primera es la portada. */
 export const projectLinks = {
-  articulia: { repo: 'https://github.com/DanieelRC/ArticulIA' },
-  ecommerce: {},
-  pos: {},
-  'comunidad-viva': { repo: 'https://github.com/DanieelRC/Comunidad-Viva' },
-  'gestor-escolar': { repo: 'https://github.com/DanieelRC/SAES-R' },
+  articulia: {
+    repo: 'https://github.com/DanieelRC/ArticulIA',
+    media: [shot('articulia-cita'), shot('articulia-abstencion'), shot('articulia-inicio')],
+  },
+  pos: {
+    media: [shot('pos-venta'), shot('pos-armador'), shot('pos-cobro', 724)],
+  },
+  // Sin capturas: usa el diagrama de ui/VideoDiagram.jsx.
+  'busqueda-video': {},
   legislabot: {
     repo: 'https://github.com/DanieelRC/LegislaBot',
     link: { href: 'https://legisla-bot.vercel.app/', label: 'legisla-bot.vercel.app' },
+    media: [shot('legislabot-ejemplo'), shot('legislabot-inicio')],
   },
 }
 
-/** Enlaces de "Más en GitHub", por `id`. `repo` obligatorio, `link` opcional. */
+/** Enlaces de "Más en GitHub", por `id`. Sin `repo`, la tarjeta no enlaza. */
 export const moreProjectLinks = {
+  'comunidad-viva': { repo: 'https://github.com/DanieelRC/Comunidad-Viva' },
+  ecommerce: {},
+  'gestor-escolar': { repo: 'https://github.com/DanieelRC/SAES-R' },
   clearstreets: { repo: 'https://github.com/DanieelRC/ClearStreets' },
   'clonacion-voz': { repo: 'https://github.com/DanieelRC/Proyecto-ClonacionVoz' },
-  'semana-en-juego': {
-    repo: 'https://github.com/DanieelRC/DHA-GestionTiempo',
-    link: 'https://semana-en-juego.vercel.app',
-  },
+  // Hay demo en semana-en-juego.vercel.app, pero pide un PIN de sala.
+  'semana-en-juego': { repo: 'https://github.com/DanieelRC/DHA-GestionTiempo' },
   'dynamic-learning': { repo: 'https://github.com/DanieelRC/dynamic-learning-skill' },
   'bha-pso': { repo: 'https://github.com/DanieelRC/BHA-PSO-OptimizacionViga' },
 }

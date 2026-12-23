@@ -1,80 +1,37 @@
-import { motion, useTransform } from 'framer-motion'
-
 /**
- * <ScrollRevealText> — párrafo que se "ilumina" palabra por palabra conforme
- * avanza el scroll.
- *
- * Recibe `progress` (un MotionValue 0→1, normalmente de useScroll) y reparte
- * ese rango entre las palabras: la palabra i pasa de tenue a opaca cuando el
- * progreso cruza su tramo.
+ * <ScrollRevealText> — párrafo que se ilumina frase por frase con el scroll.
+ * La animación está en index.css (`.about-phrase`); aquí solo se parte el texto.
  *
  * Marcado: lo que va entre *asteriscos* se pinta como énfasis (itálica serif
  * en color de acento).
  *
- * AJUSTES:
- *  • DIM       opacidad de las palabras aún no leídas
- *  • OVERLAP   cuántas palabras se iluminan "a la vez" (suaviza el barrido)
+ * AJUSTE: WORDS = palabras por frase. Menos palabras = barrido más fino, pero
+ * más elementos animados a la vez.
  */
-const DIM = 0.14
-const OVERLAP = 4
+const WORDS = 6
 
 function parse(text) {
-  let emphasis = false
-  return text.split(' ').map((raw) => {
-    let word = raw
-    let em = emphasis
-    if (word.startsWith('*')) {
-      em = true
-      emphasis = true
-      word = word.slice(1)
+  return text.split('*').flatMap((chunk, i) => {
+    const words = chunk.match(/\S+\s*|\s+/g) ?? []
+    const phrases = []
+    for (let w = 0; w < words.length; w += WORDS) {
+      phrases.push({ text: words.slice(w, w + WORDS).join(''), em: i % 2 === 1 })
     }
-    if (word.endsWith('*')) {
-      emphasis = false
-      word = word.slice(0, -1)
-    }
-    return { word, em }
+    return phrases
   })
 }
 
-function Word({ children, em, range, progress }) {
-  const opacity = useTransform(progress, range, [DIM, 1])
+export default function ScrollRevealText({ text, className = '' }) {
+  const phrases = parse(text)
   return (
-    <motion.span
-      style={{ opacity }}
-      className={em ? 'font-serif italic text-accent' : undefined}
-    >
-      {children}{' '}
-    </motion.span>
-  )
-}
-
-export default function ScrollRevealText({ text, progress, className = '' }) {
-  const words = parse(text)
-  const n = words.length
-
-  return (
-    <p className={className}>
-      {words.map(({ word, em }, i) => (
-        <Word
+    <p className={className} style={{ '--n': phrases.length }}>
+      {phrases.map((phrase, i) => (
+        <span
           key={i}
-          em={em}
-          progress={progress}
-          range={[i / (n + OVERLAP), (i + OVERLAP) / (n + OVERLAP)]}
+          style={{ '--i': i }}
+          className={`about-phrase ${phrase.em ? 'font-serif italic text-accent' : ''}`}
         >
-          {word}
-        </Word>
-      ))}
-    </p>
-  )
-}
-
-/** Versión estática (reduced-motion): mismo marcado, todo visible. */
-export function StaticRevealText({ text, className = '' }) {
-  return (
-    <p className={className}>
-      {parse(text).map(({ word, em }, i) => (
-        <span key={i} className={em ? 'font-serif italic text-accent' : undefined}>
-          {word}{' '}
+          {phrase.text}
         </span>
       ))}
     </p>

@@ -1,53 +1,26 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import NeuralBackground from './NeuralBackground'
-import SplitText from './ui/SplitText'
 import Magnetic from './ui/Magnetic'
 import Icons from './ui/Icons'
 import { useContent } from '../i18n/LanguageProvider'
-import { EASE } from '../lib/motion'
 
 /**
  * HERO
- *  • Entrada: el nombre sube letra por letra desde detrás de una máscara
- *    (SplitText), y el resto aparece en cascada. Arranca cuando `ready` es
- *    true, es decir, cuando el preloader empieza a levantar el telón.
- *  • Salida ligada al scroll: mientras se abandona el Hero, el bloque se
- *    encoge, se desvanece y sube más lento que la página (parallax).
+ *  • Entrada en CSS (clases `enter-*` de index.css): el nombre sube letra por
+ *    letra y el resto se desliza. No depende de JavaScript ni parte de
+ *    opacidad 0, para que el texto se vea desde el primer cuadro.
+ *  • Salida ligada al scroll: `.hero-exit` en index.css.
  *
- * AJUSTES:
- *  • rangos de `scale` / `opacity` / `y` abajo = intensidad de la salida
- *  • `stagger` y `delay` de cada <SplitText> = ritmo de la entrada
+ * AJUSTES: `--d` = retraso de cada bloque. El título también escala con el alto
+ * (15svh) para que rol y botones quepan en una laptop.
  */
-export default function Hero({ ready = true }) {
-  const ref = useRef(null)
-  const reduce = useReducedMotion()
+export default function Hero() {
   const { hero, profile, cvUrl, ui } = useContent()
 
-  // 0 cuando el Hero ocupa la pantalla, 1 cuando terminó de salir por arriba.
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
-  })
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.86])
-  const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0])
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
-
-  const fade = (delay) => ({
-    initial: { opacity: 0, y: 24 },
-    animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    transition: { duration: 1, ease: EASE, delay },
-  })
-
   return (
-    <section
-      id="inicio"
-      ref={ref}
-      className="relative flex min-h-svh flex-col overflow-hidden"
-    >
-      {/* Red de nodos monocroma. Se pausa sola al salir de pantalla. */}
-      <div className="absolute inset-0 opacity-60">
-        <NeuralBackground />
+    <section id="inicio" className="hero relative flex min-h-svh flex-col overflow-hidden">
+      {/* Espacio de recuperación: se pausa solo al salir de pantalla. */}
+      <div className="absolute inset-0">
+        <NeuralBackground queries={hero.queries} noEvidence={hero.noEvidence} />
       </div>
       {/* Degradado inferior: funde el canvas con la siguiente sección. */}
       <div
@@ -55,96 +28,88 @@ export default function Hero({ ready = true }) {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink to-transparent"
       />
 
-      <motion.div
-        style={reduce ? undefined : { scale, opacity, y }}
-        className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-between px-6 pb-10 pt-28 sm:px-10 sm:pb-14"
-      >
-        {/* Fila superior */}
-        <motion.div
-          {...fade(0.1)}
-          className="label flex flex-wrap items-center justify-between gap-4 text-ash"
+      <div className="hero-exit relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-between px-6 pb-8 pt-24 sm:px-10 sm:pb-12">
+        <p
+          className="enter-slide label flex flex-wrap items-center gap-x-4 gap-y-2 text-ash"
+          style={{ '--d': '0.05s' }}
         >
-          <span>{hero.eyebrow}</span>
           <span className="flex items-center gap-2.5 text-bone">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
+            <span aria-hidden="true" className="relative flex h-2 w-2">
+              <span className="ping absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
             </span>
             {hero.status}
           </span>
-        </motion.div>
+          <span>{profile.location}</span>
+        </p>
 
         {/* Nombre gigante. La última línea va en serif itálica y acento. */}
-        <h1
-          aria-label={profile.name}
-          className="my-10 font-display text-[clamp(3.4rem,13.5vw,13rem)] font-semibold uppercase leading-[0.86] tracking-[-0.045em] text-bone"
-        >
-          {profile.nameLines.map((line, i) => {
-            const last = i === profile.nameLines.length - 1
-            return (
-              <SplitText
-                key={line}
-                text={line}
-                by="char"
-                play={ready}
-                delay={0.15 + i * 0.14}
-                stagger={0.04}
-                className={`block ${
-                  last
-                    ? 'font-serif font-normal normal-case italic tracking-[-0.02em] text-accent'
-                    : ''
-                }`}
-              />
-            )
-          })}
+        <h1 className="my-6 font-display text-[clamp(3rem,min(13.5vw,15svh),13rem)] font-semibold uppercase leading-[0.86] tracking-[-0.045em] text-bone sm:my-8">
+          <span className="sr-only">
+            {profile.name}, {profile.role}
+          </span>
+          {profile.nameLines.map((line, i) => (
+            <span
+              key={line}
+              aria-hidden="true"
+              className={`-my-[0.12em] block overflow-hidden py-[0.12em] ${
+                i === profile.nameLines.length - 1
+                  ? 'font-serif font-normal normal-case italic tracking-[-0.02em] text-accent'
+                  : ''
+              }`}
+            >
+              {[...line].map((char, j) => (
+                <span
+                  key={j}
+                  className="enter-mask inline-block"
+                  style={{ '--i': j, '--d': `${i * 0.1}s` }}
+                >
+                  {char}
+                </span>
+              ))}
+            </span>
+          ))}
         </h1>
 
-        {/* Fila inferior: rol · descripción · CTAs */}
-        <div className="grid gap-8 md:grid-cols-[1fr_1.2fr_auto] md:items-end">
-          <motion.div {...fade(0.75)}>
-            <p className="font-display text-xl font-medium text-bone sm:text-2xl">
-              {profile.role}
-            </p>
-            <p className="label mt-2 text-ash">{profile.focus}</p>
-          </motion.div>
+        <div
+          className="enter-slide grid gap-6 lg:grid-cols-[1.5fr_auto] lg:items-end lg:gap-16"
+          style={{ '--d': '0.1s' }}
+        >
+          <div className="max-w-2xl">
+            <p className="font-display text-2xl font-medium text-bone sm:text-3xl">{profile.role}</p>
+            <p className="mt-3 text-base leading-relaxed text-bone/75">{hero.tagline}</p>
+          </div>
 
-          <motion.p
-            {...fade(0.85)}
-            className="max-w-md text-base leading-relaxed text-ash"
-          >
-            {hero.tagline}
-          </motion.p>
-
-          <motion.div {...fade(0.95)} className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Magnetic>
+              <a
+                href={cvUrl}
+                download
+                className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 font-display text-sm font-semibold text-ink transition-transform duration-300 active:scale-95"
+              >
+                {ui.cv.download}
+                <Icons.download className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+              </a>
+            </Magnetic>
             <Magnetic>
               <a
                 href="#proyectos"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-4 font-display text-sm font-semibold text-ink transition-transform duration-300 active:scale-95"
+                className="group inline-flex min-h-12 items-center gap-2.5 rounded-full border border-bone/30 bg-ink/60 px-7 py-3.5 font-display text-sm font-semibold text-bone transition-colors duration-300 hover:border-accent hover:text-accent active:scale-95"
               >
                 {hero.cta}
                 <Icons.arrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
               </a>
             </Magnetic>
-            <Magnetic>
-              <a
-                href="#contacto"
-                className="group inline-flex items-center gap-2.5 rounded-full border border-bone/25 px-7 py-4 font-display text-sm font-semibold text-bone transition-colors duration-300 hover:border-accent hover:text-accent active:scale-95"
-              >
-                {hero.ctaSecondary}
-                <Icons.arrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
-            </Magnetic>
             <a
-              href={cvUrl}
-              download
-              className="label group inline-flex basis-full items-center gap-2 pt-1 text-ash transition-colors duration-300 hover:text-accent"
+              href="#contacto"
+              className="group inline-flex min-h-12 items-center gap-2 px-3 font-display text-sm font-semibold text-bone/80 transition-colors duration-300 hover:text-accent"
             >
-              <Icons.download className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-              {ui.cv.download}
+              {hero.ctaSecondary}
+              <Icons.arrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-          </motion.div>
+          </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }

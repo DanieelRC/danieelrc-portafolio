@@ -1,26 +1,20 @@
-import { motion } from 'framer-motion'
+import * as m from 'framer-motion/m'
 import SectionLabel from './ui/SectionLabel'
 import SplitText from './ui/SplitText'
 import TechLogo from './ui/TechLogos'
 import { useContent } from '../i18n/LanguageProvider'
-import { drawLine, EASE, maskUp, stagger, viewportOnce } from '../lib/motion'
+import { drawLine, fadeUp, maskUp, viewportOnce } from '../lib/motion'
 
 /**
  * HABILIDADES — índice de filas.
  *
  * Al entrar en pantalla, cada fila: dibuja su línea superior (scaleX), sube
- * su título desde una máscara y suelta sus chips en cascada.
+ * su título desde una máscara y levanta sus chips.
  * Al pasar el cursor, un bloque del color de acento sube desde abajo y la
  * fila se invierte (texto oscuro sobre acento).
  *
- * AJUSTES:
- *  • `stagger(0.04, 0.25)` = ritmo de los chips
- *  • la duración del relleno al hover está en `duration-500` del ::before
+ * AJUSTE: la duración del relleno al hover está en su `duration-500`.
  */
-const chip = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-}
 
 export default function Skills() {
   const { logoMarquee, skillGroups, ui } = useContent()
@@ -43,15 +37,15 @@ export default function Skills() {
 
         <ul className="mt-14">
           {skillGroups.map((group, i) => (
-            <motion.li
+            <m.li
               key={group.title}
               initial="hidden"
               whileInView="visible"
               viewport={viewportOnce}
-              className="group relative"
+              className="group relative overflow-clip"
             >
               {/* Línea superior que se dibuja */}
-              <motion.span
+              <m.span
                 aria-hidden="true"
                 variants={drawLine}
                 className="absolute inset-x-0 top-0 block h-px origin-left bg-bone/15"
@@ -62,33 +56,32 @@ export default function Skills() {
                 className="absolute inset-0 origin-bottom scale-y-0 bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
               />
 
-              <div className="relative grid gap-5 px-0 py-8 transition-[padding] duration-500 group-hover:px-5 md:grid-cols-[4rem_1fr_1.6fr] md:items-center md:gap-8">
-                <span className="label text-ash transition-colors duration-300 group-hover:text-ink/60">
+              <div className="relative grid gap-5 px-0 py-8 transition-transform duration-500 ease-out-expo group-hover:translate-x-4 md:grid-cols-[4rem_1fr_1.6fr] md:items-center md:gap-8">
+                <span className="label text-ash transition-colors duration-300 group-hover:text-ink/80">
                   0{i + 1}
                 </span>
 
                 <h3 className="overflow-hidden font-display text-[clamp(1.7rem,3.2vw,2.8rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-bone transition-colors duration-300 group-hover:text-ink">
-                  <motion.span variants={maskUp} className="block">
+                  <m.span variants={maskUp} className="block">
                     {group.title}
-                  </motion.span>
+                  </m.span>
                 </h3>
 
-                <motion.ul
-                  variants={stagger(0.04, 0.25)}
+                <m.ul
+                  variants={fadeUp}
                   className="flex flex-wrap gap-2"
                 >
                   {group.items.map((item) => (
-                    <motion.li
+                    <li
                       key={item}
-                      variants={chip}
                       className="rounded-full border border-bone/20 px-3.5 py-1.5 text-sm text-bone/85 transition-colors duration-300 group-hover:border-ink/30 group-hover:text-ink"
                     >
                       {item}
-                    </motion.li>
+                    </li>
                   ))}
-                </motion.ul>
+                </m.ul>
               </div>
-            </motion.li>
+            </m.li>
           ))}
           <li aria-hidden="true" className="h-px bg-bone/15" />
         </ul>
@@ -108,7 +101,7 @@ export default function Skills() {
           className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-ink to-transparent sm:w-40"
         />
 
-        <div className="flex w-max animate-marquee gap-4 pr-4 group-hover/marquee:[animation-play-state:paused]">
+        <div className="marquee-track flex w-max animate-marquee gap-4 pr-4 group-hover/marquee:[animation-play-state:paused]">
           {[...logoMarquee, ...logoMarquee].map((tech, i) => (
             <div
               key={`${tech.name}-${i}`}
@@ -118,7 +111,7 @@ export default function Skills() {
               <TechLogo
                 brand={tech.brand}
                 glyph={tech.glyph}
-                className="h-5 w-5 shrink-0 text-ash transition-all duration-300 group-hover/item:scale-110 group-hover/item:text-[var(--brand)]"
+                className="h-5 w-5 shrink-0 text-ash transition duration-300 group-hover/item:scale-110 group-hover/item:text-[var(--brand)]"
               />
               <span className="label whitespace-nowrap text-ash transition-colors duration-300 group-hover/item:text-bone">
                 {tech.name}

@@ -1,47 +1,32 @@
-import { motion } from 'framer-motion'
-import { LANGS, useContent, useLanguage } from '../../i18n/LanguageProvider'
+import { useContent, useLanguage } from '../../i18n/LanguageProvider'
+import { LANGS } from '../../i18n/lang'
 
-/**
- * Selector EN | ES. Un bloque del color de acento se desliza bajo la opción
- * activa (layoutId). `id` debe ser distinto en cada instancia de la página
- * (navbar y menú móvil) para que sus animaciones no se mezclen.
- */
-export default function LanguageToggle({ id = 'lang', className = '' }) {
+/** Selector EN | ES. Un bloque de acento se desliza bajo el idioma activo. */
+export default function LanguageToggle() {
   const { lang, setLang } = useLanguage()
   const { ui } = useContent()
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={ui.language}
-      className={`relative inline-flex rounded-full border border-bone/20 p-0.5 ${className}`}
-    >
-      {LANGS.map((code) => {
-        const active = code === lang
-        return (
-          <button
-            key={code}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            lang={code}
-            onClick={() => setLang(code)}
-            className={`label relative z-10 rounded-full px-3 py-1.5 transition-colors duration-300 ${
-              active ? 'text-ink' : 'text-ash hover:text-bone'
-            }`}
-          >
-            {active && (
-              <motion.span
-                layoutId={`${id}-pill`}
-                aria-hidden="true"
-                className="absolute inset-0 -z-10 rounded-full bg-accent"
-                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              />
-            )}
-            {code.toUpperCase()}
-          </button>
-        )
-      })}
+    <div role="group" aria-label={ui.language} className="relative inline-flex rounded-full border border-bone/25">
+      <span
+        aria-hidden="true"
+        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-accent transition-transform duration-300 ease-out-expo ${
+          lang === LANGS[1] ? 'translate-x-full' : ''
+        }`}
+      />
+      {LANGS.map((code) => (
+        <button
+          key={code}
+          type="button"
+          aria-pressed={code === lang}
+          onClick={() => code !== lang && setLang(code)}
+          className={`label relative min-h-11 min-w-11 rounded-full transition-colors duration-300 ${
+            code === lang ? 'text-ink' : 'text-ash hover:text-bone'
+          }`}
+        >
+          {code}
+        </button>
+      ))}
     </div>
   )
 }

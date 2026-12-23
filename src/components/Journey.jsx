@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import { motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion'
+import { useInView } from 'framer-motion'
+import * as m from 'framer-motion/m'
 import SectionLabel from './ui/SectionLabel'
 import SplitText from './ui/SplitText'
 import { useContent } from '../i18n/LanguageProvider'
@@ -8,25 +9,15 @@ import { EASE } from '../lib/motion'
 /**
  * TRAYECTORIA — línea de tiempo que se dibuja con el scroll.
  *
- * La línea de acento es un div con `scaleY` ligado al progreso del scroll
- * dentro de la lista: crece desde arriba conforme se baja. Cada nodo se
- * enciende cuando su entrada cruza el centro de la pantalla.
+ * La línea de acento crece con el scroll (`.journey-line` en index.css). Cada
+ * nodo se enciende cuando su entrada cruza la misma altura de la pantalla.
  *
- * AJUSTES:
- *  • `offset` del useScroll = en qué punto de la pantalla "va" la punta
- *    de la línea (0.6 = al 60% de la altura)
+ * AJUSTES (deben coincidir: 60% desde arriba = 40% desde abajo):
+ *  • `view-timeline-inset` de `.journey-list` = altura de la punta de la línea
  *  • `margin` del useInView de <Entry> = cuándo se enciende cada nodo
  */
 export default function Journey() {
-  const listRef = useRef(null)
-  const reduce = useReducedMotion()
   const { journey, ui } = useContent()
-
-  const { scrollYProgress } = useScroll({
-    target: listRef,
-    offset: ['start 0.6', 'end 0.6'],
-  })
-  const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
 
   return (
     <section id="trayectoria" className="relative py-24 sm:py-32">
@@ -47,16 +38,15 @@ export default function Journey() {
             </p>
           </div>
 
-          <ol ref={listRef} className="relative">
+          <ol className="journey-list relative">
             {/* Riel gris + línea de acento que crece */}
             <span
               aria-hidden="true"
               className="absolute bottom-0 left-[5px] top-0 w-px bg-bone/15"
             />
-            <motion.span
+            <span
               aria-hidden="true"
-              style={{ scaleY: reduce ? 1 : scaleY }}
-              className="absolute bottom-0 left-[5px] top-0 w-px origin-top bg-accent"
+              className="journey-line absolute bottom-0 left-[5px] top-0 w-px origin-top bg-accent"
             />
 
             {journey.map((item) => (
@@ -79,16 +69,16 @@ function Entry({ item }) {
       {/* Nodo */}
       <span
         aria-hidden="true"
-        className={`absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border transition-all duration-500 ${
+        className={`absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border transition duration-500 after:absolute after:-inset-1.5 after:rounded-full after:bg-accent/20 after:transition after:duration-500 after:content-[''] ${
           lit
-            ? 'scale-100 border-accent bg-accent shadow-[0_0_0_5px_color-mix(in_oklab,var(--color-accent)_18%,transparent)]'
-            : 'scale-75 border-bone/40 bg-ink'
+            ? 'border-accent bg-accent'
+            : 'scale-75 border-bone/40 bg-ink after:scale-0 after:opacity-0'
         }`}
       />
 
-      <motion.div
-        initial={{ opacity: 0, x: 28 }}
-        animate={lit ? { opacity: 1, x: 0 } : { opacity: 0, x: 28 }}
+      <m.div
+        initial={{ opacity: 0, transform: 'translateX(28px)' }}
+        animate={lit ? { opacity: 1, transform: 'translateX(0px)' } : undefined}
         transition={{ duration: 0.9, ease: EASE }}
       >
         <p className="label flex flex-wrap items-center gap-x-3 gap-y-1 text-ash">
@@ -111,7 +101,7 @@ function Entry({ item }) {
             ))}
           </ul>
         )}
-      </motion.div>
+      </m.div>
     </li>
   )
 }

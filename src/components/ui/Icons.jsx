@@ -1,7 +1,7 @@
 /**
  * Iconos SVG inline (sin dependencias externas).
  * Todos heredan el color con `currentColor` y el tamaño con la clase que
- * les pases: <Icons.brain className="h-6 w-6 text-neon-violet" />
+ * les pases: <Icons.mail className="h-5 w-5 text-accent" />
  */
 
 const base = {
@@ -15,37 +15,6 @@ const base = {
 }
 
 export const Icons = {
-  // IA & Data — nodo con ramificaciones (red neuronal)
-  brain: (props) => (
-    <svg {...base} {...props}>
-      <circle cx="12" cy="12" r="2.6" />
-      <circle cx="4.5" cy="5.5" r="1.6" />
-      <circle cx="19.5" cy="5.5" r="1.6" />
-      <circle cx="4.5" cy="18.5" r="1.6" />
-      <circle cx="19.5" cy="18.5" r="1.6" />
-      <path d="m6 6.8 3.9 3.7M18 6.8l-3.9 3.7M6 17.2l3.9-3.7M18 17.2l-3.9-3.7" />
-    </svg>
-  ),
-
-  // Backend — racks apilados
-  server: (props) => (
-    <svg {...base} {...props}>
-      <rect x="3" y="4" width="18" height="6" rx="1.6" />
-      <rect x="3" y="14" width="18" height="6" rx="1.6" />
-      <path d="M7 7h.01M7 17h.01" />
-      <path d="M11 7h5M11 17h5" />
-    </svg>
-  ),
-
-  // Frontend — capas
-  layers: (props) => (
-    <svg {...base} {...props}>
-      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-      <path d="m3 13 9 5 9-5" />
-      <path d="m3 16.5 9 5 9-5" opacity=".5" />
-    </svg>
-  ),
-
   arrowDown: (props) => (
     <svg {...base} {...props}>
       <path d="M12 5v14M6 13l6 6 6-6" />
@@ -109,6 +78,36 @@ export const Icons = {
     <svg {...base} {...props}>
       <rect x="9" y="9" width="12" height="12" rx="2" />
       <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </svg>
+  ),
+
+  close: (props) => (
+    <svg {...base} {...props}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  ),
+
+  soundOn: (props) => (
+    <svg {...base} {...props}>
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+    </svg>
+  ),
+
+  soundOff: (props) => (
+    <svg {...base} {...props}>
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM16 9.5l5 5M21 9.5l-5 5" />
+    </svg>
+  ),
+
+  pause: (props) => (
+    <svg {...base} {...props}>
+      <path d="M9 6v12M15 6v12" />
+    </svg>
+  ),
+
+  play: (props) => (
+    <svg {...base} {...props}>
+      <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
     </svg>
   ),
 }
