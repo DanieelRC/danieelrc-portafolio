@@ -44,6 +44,7 @@ export default {
   /** Lo que va entre *asteriscos* se pinta en itálica con el color de acento. */
   about: {
     label: 'Perfil',
+    photoAlt: 'Retrato de Daniel Rodríguez Carreón',
     statement:
       'Soy *Full-Stack AI Engineer*: llevo modelos de lenguaje del prototipo a *herramientas que la gente usa a diario*. Concluí los créditos de Ingeniería en Inteligencia Artificial en ESCOM IPN y construyo con TypeScript, Python, React y Node.js. Me importan las *respuestas que se pueden comprobar* y explicar las decisiones técnicas a personas no técnicas.',
     /** `value` sube desde 0; `prefix`, `suffix` y `decimals` son opcionales. */

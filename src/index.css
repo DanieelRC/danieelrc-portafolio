@@ -152,6 +152,18 @@
   paint-order: stroke fill;
 }
 
+/* Retrato con bordes difuminados. Varios pasos hacen que la caída sea suave y
+   no se note el rectángulo. AJUSTE: el último % es dónde la foto ya se ve completa. */
+@utility photo-fade {
+  --soft: transparent, rgb(0 0 0 / 0.08) 6%, rgb(0 0 0 / 0.3) 13%, rgb(0 0 0 / 0.65) 21%,
+    rgb(0 0 0 / 0.9) 28%, #000 35%;
+  mask-image:
+    linear-gradient(to right, var(--soft)), linear-gradient(to left, var(--soft)),
+    linear-gradient(to top, var(--soft)),
+    linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.3) 5%, rgb(0 0 0 / 0.8) 11%, #000 17%);
+  mask-composite: intersect;
+}
+
 /* Etiqueta mono pequeña, usada en toda la página. */
 @utility label {
   font-family: var(--font-mono);

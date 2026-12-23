@@ -2,6 +2,8 @@ import * as m from 'framer-motion/m'
 import ScrollRevealText from './ui/ScrollRevealText'
 import SectionLabel from './ui/SectionLabel'
 import Counter from './ui/Counter'
+import photo from '../assets/retrato-880.webp'
+import photoSmall from '../assets/retrato-480.webp'
 import { useContent } from '../i18n/LanguageProvider'
 import { fadeUp, stagger, viewportOnce } from '../lib/motion'
 
@@ -10,7 +12,7 @@ import { fadeUp, stagger, viewportOnce } from '../lib/motion'
  *  1. Bloque FIJADO: `.about-pin` (index.css) es más alto que la pantalla y su
  *     contenido es `sticky`, así que se queda quieto mientras el scroll "lee"
  *     el párrafo frase por frase. Sin soporte, el párrafo se ve completo.
- *  2. Cifras que suben al entrar en pantalla + ficha rápida.
+ *  2. Retrato, cifras que suben al entrar en pantalla y ficha rápida.
  */
 export default function About() {
   const { about } = useContent()
@@ -31,37 +33,59 @@ export default function About() {
         </div>
       </div>
 
-      {/* --- Cifras + ficha --- */}
+      {/* --- Retrato + cifras + ficha --- */}
       <div className="mx-auto max-w-[1400px] px-6 pb-24 sm:px-10 sm:pb-32">
-        <m.ul
-          variants={stagger(0.1)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="grid border-t border-bone/15 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {about.stats.map((stat) => (
-            <m.li
-              key={stat.label}
-              variants={fadeUp}
-              className="border-b border-bone/15 py-8 sm:pr-8 lg:border-b-0"
-            >
-              <p className="font-display text-[clamp(2.6rem,5vw,4.5rem)] font-semibold leading-none tracking-tighter text-bone tabular-nums">
-                {stat.prefix}
-                <Counter to={stat.value} decimals={stat.decimals} />
-                <span className="text-accent">{stat.suffix}</span>
-              </p>
-              <p className="mt-4 max-w-[28ch] text-sm leading-relaxed text-ash">{stat.label}</p>
-            </m.li>
-          ))}
-        </m.ul>
+        <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <m.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            className="w-full max-w-sm lg:max-w-none"
+          >
+            <img
+              src={photo}
+              srcSet={`${photoSmall} 480w, ${photo} 880w`}
+              sizes="(min-width: 1024px) 36vw, 384px"
+              width="880"
+              height="1100"
+              alt={about.photoAlt}
+              loading="lazy"
+              decoding="async"
+              className="photo-fade h-auto w-full"
+            />
+          </m.div>
+
+          <m.ul
+            variants={stagger(0.1)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewportOnce}
+            className="grid border-t border-bone/15 sm:grid-cols-2"
+          >
+            {about.stats.map((stat) => (
+              <m.li
+                key={stat.label}
+                variants={fadeUp}
+                className="border-b border-bone/15 py-8 sm:pr-8"
+              >
+                <p className="font-display text-[clamp(2.6rem,5vw,4.5rem)] font-semibold leading-none tracking-tighter text-bone tabular-nums">
+                  {stat.prefix}
+                  <Counter to={stat.value} decimals={stat.decimals} />
+                  <span className="text-accent">{stat.suffix}</span>
+                </p>
+                <p className="mt-4 max-w-[28ch] text-sm leading-relaxed text-ash">{stat.label}</p>
+              </m.li>
+            ))}
+          </m.ul>
+        </div>
 
         <m.dl
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
-          className="mt-4 grid grid-cols-2 gap-x-8 border-t border-bone/15 lg:grid-cols-4"
+          className="mt-10 grid grid-cols-2 gap-x-8 border-t border-bone/15 lg:grid-cols-4"
         >
           {about.facts.map((fact) => (
             <div key={fact.k} className="py-6">

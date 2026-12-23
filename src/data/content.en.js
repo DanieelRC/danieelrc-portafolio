@@ -44,6 +44,7 @@ export default {
   /** Words between *asterisks* are rendered in italics with the accent color. */
   about: {
     label: 'About',
+    photoAlt: 'Portrait of Daniel Rodríguez Carreón',
     statement:
       "I'm a *Full-Stack AI Engineer*: I take language models from a prototype to *tools people use every day*. I finished my coursework in Artificial Intelligence Engineering at ESCOM IPN, and I build with TypeScript, Python, React and Node.js. I care about *answers you can verify*, and about explaining technical decisions to non-technical people.",
     /** `value` counts up from 0; `prefix`, `suffix` and `decimals` are optional. */
